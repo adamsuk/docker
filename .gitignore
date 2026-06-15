@@ -20,3 +20,13 @@
 
 # not anything too nested
 */*/*/*/
+
+# ===== Camera/Frigate/Eufy Config =====
+!frigate/config/config.yml
+!frigate/config/go2rtc_homekit.yml
+!frigate/media/.gitkeep
+!homeassistant/config/grab_frigate_snap.py
+!homeassistant/config/save_eufy_snap.py
+!homeassistant/config/automations.yaml
+!homeassistant/config/configuration.yaml
+!swag/config/nginx/proxy-confs/homeassistant.subdomain.conf

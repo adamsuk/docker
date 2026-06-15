@@ -1,0 +1,1507 @@
+- id: '1720945087753'
+  alias: Emersion Heater On
+  description: ''
+  triggers:
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_export_to_grid_power'')|int > 1000
+      }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    above: 94
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    above: 100
+  conditions:
+  - condition: template
+    value_template: '{{ states(''sensor.ktm0cm8032_import_from_grid_power'')|int <
+      100 }}'
+  - type: is_battery_level
+    condition: device
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    above: 89
+  - condition: time
+    after: 05:00:00
+  actions:
+  - type: turn_on
+    device_id: 840ff2dedb6b91ac3d7381f4c1076daf
+    entity_id: 262c39881b32bbb9f56c5671ddd6788b
+    domain: switch
+  - type: turn_on
+    device_id: d70c24dc5299d74b9ee17f3a532c4635
+    entity_id: cf394911464dabefb487e842146ff957
+    domain: switch
+  - action: water_heater.turn_off
+    metadata: {}
+    data: {}
+    target:
+      device_id: 94af35bd12409dd02ee58cf0b08912b1
+  - action: water_heater.turn_off
+    target:
+      device_id:
+      - 94af35bd12409dd02ee58cf0b08912b1
+    data: {}
+  - action: water_heater.set_operation_mode
+    data:
+      operation_mode: 'off'
+    target:
+      device_id:
+      - 94af35bd12409dd02ee58cf0b08912b1
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 30
+      milliseconds: 0
+  - if:
+    - condition: device
+      type: is_off
+      device_id: 840ff2dedb6b91ac3d7381f4c1076daf
+      entity_id: 262c39881b32bbb9f56c5671ddd6788b
+      domain: switch
+      enabled: true
+    then:
+    - type: turn_on
+      device_id: d70c24dc5299d74b9ee17f3a532c4635
+      entity_id: cf394911464dabefb487e842146ff957
+      domain: switch
+    enabled: false
+  mode: single
+- id: '1720945540486'
+  alias: Emersion Heater Off
+  description: ''
+  triggers:
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    below: 90
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_import_from_grid_power'')|int >
+      500 }}'
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_pv_all_power'')|int < 750 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - trigger: time
+    at:
+      entity_id: sensor.power_highest_peak_time_today
+      offset: 03:00:00
+    enabled: true
+  - type: power
+    device_id: fb44cea15fa081eb30d3cd398b74bea7
+    entity_id: 3c921b6cd763516c36d9828bd8d3ff06
+    domain: sensor
+    trigger: device
+    above: 1
+  - trigger: template
+    value_template: '{{ (as_timestamp(now()) - as_timestamp(states.sensor.ktm0cm8032_last_data_update.last_changed))|int
+      > 300 }}'
+    enabled: true
+  conditions:
+  - condition: or
+    conditions:
+    - condition: device
+      type: is_on
+      device_id: 840ff2dedb6b91ac3d7381f4c1076daf
+      entity_id: 262c39881b32bbb9f56c5671ddd6788b
+      domain: switch
+    - condition: device
+      type: is_on
+      device_id: d70c24dc5299d74b9ee17f3a532c4635
+      entity_id: cf394911464dabefb487e842146ff957
+      domain: switch
+  actions:
+  - type: turn_off
+    device_id: 840ff2dedb6b91ac3d7381f4c1076daf
+    entity_id: 262c39881b32bbb9f56c5671ddd6788b
+    domain: switch
+  - type: turn_off
+    device_id: d70c24dc5299d74b9ee17f3a532c4635
+    entity_id: cf394911464dabefb487e842146ff957
+    domain: switch
+  - action: water_heater.set_operation_mode
+    data:
+      operation_mode: eco
+    target:
+      device_id:
+      - 94af35bd12409dd02ee58cf0b08912b1
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 30
+      milliseconds: 0
+  - if:
+    - condition: device
+      type: is_on
+      device_id: 840ff2dedb6b91ac3d7381f4c1076daf
+      entity_id: 262c39881b32bbb9f56c5671ddd6788b
+      domain: switch
+    then:
+    - type: turn_off
+      device_id: d70c24dc5299d74b9ee17f3a532c4635
+      entity_id: cf394911464dabefb487e842146ff957
+      domain: switch
+    enabled: false
+  mode: single
+- id: '1729970339325'
+  alias: Start Remote Dryer
+  description: Turns dryer on and starts the set cycle. This requires the dryer to
+    be set to remote start mode.
+  triggers:
+  - trigger: time
+    at: 00:15:00
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    above: 85
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_export_to_grid_power'')|int > 500
+      }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_pv_all_power'')|int > 2000 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - trigger: state
+    entity_id:
+    - binary_sensor.dryer_remote_start_2
+    to:
+    - 'on'
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.dryer_remote_start_2
+    state: 'on'
+  - condition: or
+    conditions:
+    - type: is_battery_level
+      condition: device
+      device_id: 59b1feca0b6231631a11b0ddc98343e1
+      entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+      domain: sensor
+      above: 85
+    - type: is_power
+      condition: device
+      device_id: 59b1feca0b6231631a11b0ddc98343e1
+      entity_id: b78722b2647b7810e9421c0500248a10
+      domain: sensor
+      above: 1000
+    - condition: time
+      before: 05:00:00
+    enabled: true
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.dryer_current_status
+      state:
+      - running
+  actions:
+  - device_id: 77fa31a1c150a45e187427032008bd55
+    domain: select
+    entity_id: 90aa58eb2e4987f6a6c554b0e857b7f7
+    type: select_option
+    option: wake_up
+    continue_on_error: true
+  - action: select.select_option
+    target:
+      entity_id: select.dryer_operation
+    data:
+      option: wake_up
+    continue_on_error: true
+    enabled: false
+  - delay: 00:00:05
+  - device_id: 77fa31a1c150a45e187427032008bd55
+    domain: select
+    entity_id: 90aa58eb2e4987f6a6c554b0e857b7f7
+    type: select_option
+    option: start
+  - action: select.select_option
+    target:
+      entity_id: select.dryer_operation
+    data:
+      option: start
+    enabled: false
+  mode: single
+- id: '1741168966196'
+  alias: Living Room Lighting (Evening)
+  description: ''
+  triggers:
+  - device_id: 7293e7d1849199dc331da5b01f80a0cd
+    domain: media_player
+    entity_id: a9dd5af9058931cc0a455ac4e261ac79
+    type: turned_on
+    trigger: device
+  conditions:
+  - condition: sun
+    after: sunset
+  actions:
+  - type: turn_on
+    device_id: b8d2d587b31120b737b7d3841b0993ad
+    entity_id: 9a100ee94a2218f47955a4eb191b5493
+    domain: light
+  - type: turn_on
+    device_id: cff90d80e1abf4dbefc5e774a39a7614
+    entity_id: 58cd7b9e896024451d0b58c4333dba91
+    domain: light
+  mode: single
+- id: '1741172726527'
+  alias: Solar Output Notification
+  description: ''
+  triggers:
+  - trigger: time
+    at: 07:00:00
+  conditions: []
+  actions:
+  - device_id: ee212c61caceb1e5260bbfa53f18ebb6
+    domain: mobile_app
+    type: notify
+    message: '{{states(''sensor.energy_production_today'') | string}} kWh'
+    title: 'Predicted solar output:'
+  mode: single
+- id: '1741181223378'
+  alias: At Sunset
+  description: ''
+  triggers:
+  - trigger: sun
+    event: sunset
+    offset: 0
+  conditions:
+  - condition: or
+    conditions:
+    - condition: zone
+      entity_id: person.abi
+      zone: zone.home
+    - condition: zone
+      entity_id: person.scott
+      zone: zone.home
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    data: {}
+    target:
+      area_id:
+      - living_room
+  mode: single
+- id: '1741268650206'
+  alias: Pause Dryer
+  description: ''
+  triggers:
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    below: 80
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_pv_all_power'')|int < 500 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    enabled: false
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_battery_discharging_power'')|int
+      > 2000 }}'
+    for:
+      hours: 0
+      minutes: 1
+      seconds: 0
+    enabled: true
+  - trigger: time
+    at: 05:00:00
+  conditions:
+  - condition: time
+    after: 04:59:00
+  actions:
+  - action: select.select_option
+    target:
+      entity_id: select.dryer_operation
+    data:
+      option: stop
+  mode: single
+- id: '1742389984762'
+  alias: Study Lights On
+  description: ''
+  triggers:
+  - type: occupied
+    device_id: 1c9e97c6ee291d27bce7b7b8332c9f27
+    entity_id: 9813e3873de2cbd61bdd43fc68655a6e
+    domain: binary_sensor
+    trigger: device
+  conditions:
+  - condition: time
+    after: 06:00:00
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    data: {}
+    target:
+      entity_id:
+      - light.study_light
+      - light.study_lamp
+  mode: single
+- id: '1742390066725'
+  alias: Study Lights Off
+  description: ''
+  triggers:
+  - type: not_occupied
+    device_id: 1c9e97c6ee291d27bce7b7b8332c9f27
+    entity_id: 9813e3873de2cbd61bdd43fc68655a6e
+    domain: binary_sensor
+    trigger: device
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  conditions:
+  - condition: template
+    value_template: '{% set on_lights = [''light.study_light'', ''light.study_lamp'']
+      | selectattr(''state'', ''eq'', ''on'') | list %} {{ on_lights | count > 0 and
+      (as_timestamp(now()) - (on_lights | map(attribute=''last_changed'') | map(''as_timestamp'')
+      | min)) > 600 }}
+
+      '
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id:
+      - light.study_light
+      - light.study_lamp
+  mode: single
+- id: '1743607719946'
+  alias: Electric Tariff Select
+  description: Toggled import energy from solar inverter to provide peak and offpeak
+    energy usage
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.electric_tariff
+  conditions: []
+  actions:
+  - action: select.select_option
+    data:
+      option: '{{ states(''sensor.electric_tariff'') }}'
+    target:
+      entity_id: select.solar_energy_import_energy_daily
+  mode: single
+- id: '1744467392683'
+  alias: Car Charger Max Charge off (solar)
+  description: ''
+  triggers:
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    below: 90
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_import_from_grid_power'')|int >
+      750 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_pv_all_power'')|int < 1200 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_import_from_grid_power'')|int >
+      1000 }}'
+    for:
+      hours: 0
+      minutes: 1
+      seconds: 0
+  conditions: []
+  actions:
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: select
+    entity_id: d1b680b6b7c23ed37fe121c932c44286
+    type: select_option
+    option: smart_charge
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: number
+    entity_id: eebef652d822b4cb28e85a1523af104e
+    type: set_value
+    value: 55
+  mode: single
+- id: '1744469041772'
+  alias: Car Charger Max Charge on (solar)
+  description: ''
+  triggers:
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_export_to_grid_power'')|int > 2000
+      }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  conditions:
+  - condition: template
+    value_template: '{{ states(''sensor.ktm0cm8032_import_from_grid_power'')|int <
+      250 }}'
+  - type: is_battery_level
+    condition: device
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    above: 94
+  - condition: time
+    after: 00:00:00
+    before: '18:00:00'
+  actions:
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: select
+    entity_id: d1b680b6b7c23ed37fe121c932c44286
+    type: select_option
+    option: max_charge
+  mode: single
+- id: '1747473483461'
+  alias: Car charger pause
+  description: ''
+  triggers:
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    below: 25
+    enabled: true
+  - type: power
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: 384b30efc362f84d423ffb79d48b209a
+    domain: sensor
+    trigger: device
+    below: 500
+    for:
+      hours: 0
+      minutes: 15
+      seconds: 0
+    enabled: false
+  - type: power
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: f797c466dfc4efb425b9d135584e1299
+    domain: sensor
+    trigger: device
+    above: 300
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    enabled: false
+  - trigger: time
+    at: 05:00:00
+  conditions:
+  - condition: time
+    after: 04:59:00
+  actions:
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: number
+    entity_id: eebef652d822b4cb28e85a1523af104e
+    type: set_value
+    value: 1
+    continue_on_error: true
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: select
+    entity_id: d1b680b6b7c23ed37fe121c932c44286
+    type: select_option
+    option: paused
+    enabled: true
+  - type: turn_on
+    device_id: fb44cea15fa081eb30d3cd398b74bea7
+    entity_id: 5e8a79c0d703e04fad5cd240fd711225
+    domain: switch
+    enabled: false
+  mode: single
+- id: '1747744512609'
+  alias: Max Charge On
+  description: ''
+  triggers:
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    above: 95
+    enabled: false
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_import_from_grid_power'')|int <
+      150 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    enabled: false
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_pv_all_power'')|int > 1500 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    enabled: false
+  - trigger: time
+    at: 00:00:00
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.ohme_status
+      state:
+      - unavailable
+      enabled: true
+    - condition: state
+      entity_id: sensor.ohme_status
+      state:
+      - unknown
+      enabled: true
+    - condition: state
+      entity_id: sensor.ohme_status
+      state:
+      - charging
+      enabled: true
+    - condition: state
+      entity_id: sensor.ohme_status
+      state:
+      - unplugged
+      enabled: true
+  actions:
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: number
+    entity_id: eebef652d822b4cb28e85a1523af104e
+    type: set_value
+    value: 100
+    continue_on_error: true
+  - type: turn_on
+    device_id: fb44cea15fa081eb30d3cd398b74bea7
+    entity_id: 5e8a79c0d703e04fad5cd240fd711225
+    domain: switch
+    enabled: false
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: select
+    entity_id: d1b680b6b7c23ed37fe121c932c44286
+    type: select_option
+    option: max_charge
+    enabled: true
+  mode: single
+- id: '1748363643650'
+  alias: Dylan's Fan On
+  description: ''
+  triggers:
+  - type: temperature
+    device_id: 756ed956e749144bb74085e4c162d735
+    entity_id: 968b53bce7f6d3abe76e74f8b35f4774
+    domain: sensor
+    trigger: device
+    above: 24
+  conditions: []
+  actions:
+  - type: turn_on
+    device_id: fe5680933042d5eb014d3710abef9aec
+    entity_id: 672f7843ca1b3961105cd03bab49128e
+    domain: switch
+  mode: single
+- id: '1748363673803'
+  alias: Dylan's Fan Off
+  description: ''
+  triggers:
+  - type: temperature
+    device_id: 756ed956e749144bb74085e4c162d735
+    entity_id: 968b53bce7f6d3abe76e74f8b35f4774
+    domain: sensor
+    trigger: device
+    below: 23.5
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: fe5680933042d5eb014d3710abef9aec
+    entity_id: 672f7843ca1b3961105cd03bab49128e
+    domain: switch
+  mode: single
+- id: '1749074064074'
+  alias: Car charger plugged in notification
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.ohme_status
+    to:
+    - plugged_in
+    from:
+    - unplugged
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: select
+    entity_id: b10d25188bb5257c30cae9d91cf1f9f5
+    type: current_option_changed
+    trigger: device
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.ohme_status
+      state:
+      - unavailable
+  actions:
+  - action: script.confirmable_car_plugged_in
+    metadata: {}
+    data: {}
+  - action: script.confirmable_car_plugged_in_abi
+    metadata: {}
+    data: {}
+    enabled: true
+  mode: parallel
+  max: 4
+- id: '1750491420195'
+  alias: Fan on
+  description: ''
+  triggers:
+  - type: temperature
+    device_id: 1c832805433f2ec5554f3b836cfed41d
+    entity_id: a640084a13160bd69d5031782f2a2e78
+    domain: sensor
+    trigger: device
+    above: 24
+  conditions: []
+  actions:
+  - type: turn_on
+    device_id: 4620502c64f0aebb11cff7dc233a28f9
+    entity_id: a89dbe2be503af595e7251d0b5c940a4
+    domain: switch
+  - type: turn_on
+    device_id: 4eb71c5c5b2a323009ed1e03336c077c
+    entity_id: a9916f741dd390546c7fddb40b8a3d5b
+    domain: switch
+  mode: single
+- id: '1750491463744'
+  alias: Fan off
+  description: ''
+  triggers:
+  - type: temperature
+    device_id: 1c832805433f2ec5554f3b836cfed41d
+    entity_id: a640084a13160bd69d5031782f2a2e78
+    domain: sensor
+    trigger: device
+    below: 23.5
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: 4620502c64f0aebb11cff7dc233a28f9
+    entity_id: a89dbe2be503af595e7251d0b5c940a4
+    domain: switch
+  - type: turn_off
+    device_id: 4eb71c5c5b2a323009ed1e03336c077c
+    entity_id: a9916f741dd390546c7fddb40b8a3d5b
+    domain: switch
+  mode: single
+- id: '1750491635181'
+  alias: Aircon Fan on
+  description: ''
+  triggers:
+  - device_id: 953ad710072ecf1c0b162d4e06775453
+    domain: climate
+    entity_id: e1f0fec6c4dddcaea85634e510e5add9
+    type: current_temperature_changed
+    trigger: device
+    above: 24
+  - trigger: time
+    at: 00:00:00
+    enabled: false
+  conditions:
+  - type: is_temperature
+    condition: device
+    device_id: 1c832805433f2ec5554f3b836cfed41d
+    entity_id: a640084a13160bd69d5031782f2a2e78
+    domain: sensor
+    above: 24
+  actions:
+  - device_id: 953ad710072ecf1c0b162d4e06775453
+    domain: climate
+    entity_id: e1f0fec6c4dddcaea85634e510e5add9
+    type: set_hvac_mode
+    hvac_mode: cool
+  mode: single
+- id: '1750491713031'
+  alias: Aircon Fan off
+  description: ''
+  triggers:
+  - device_id: 953ad710072ecf1c0b162d4e06775453
+    domain: climate
+    entity_id: e1f0fec6c4dddcaea85634e510e5add9
+    type: current_temperature_changed
+    trigger: device
+    below: 23
+  - trigger: time
+    at: 05:00:00
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    below: 80
+  conditions: []
+  actions:
+  - device_id: 953ad710072ecf1c0b162d4e06775453
+    domain: climate
+    entity_id: e1f0fec6c4dddcaea85634e510e5add9
+    type: set_hvac_mode
+    hvac_mode: 'off'
+  mode: single
+- id: '1751218518013'
+  alias: Smart Charge On
+  description: Temp Ohme schedule replacement
+  triggers:
+  - trigger: time
+    at: 05:00:00
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    below: 80
+  conditions: []
+  actions:
+  - device_id: fb44cea15fa081eb30d3cd398b74bea7
+    domain: select
+    entity_id: d1b680b6b7c23ed37fe121c932c44286
+    type: select_option
+    option: smart_charge
+  mode: single
+- id: '1759517001089'
+  alias: Server Disk Space Notification
+  description: ''
+  triggers:
+  - type: value
+    device_id: 2e2d08185558126fe9af8b6fb9fcd79d
+    entity_id: e2ca49a0cb94de9dc7046a54e7675475
+    domain: sensor
+    metadata:
+      secondary: true
+    trigger: device
+    above: 90
+  conditions: []
+  actions:
+  - action: notify.mobile_app_pixel_8
+    metadata: {}
+    data:
+      message: Server needs some space ASAP
+  mode: single
+- id: '1760796502606'
+  alias: Unavailable Lights
+  description: ''
+  triggers:
+  - trigger: time
+    at: 08:00:00
+  - trigger: zone
+    entity_id: person.abi
+    zone: zone.home
+    event: leave
+  conditions:
+  - condition: template
+    value_template: '{{ states.light | selectattr("state","eq","unavailable") | map(attribute="name")
+      | list | count > 0 }}'
+  actions:
+  - action: notify.mobile_app_pixel_8
+    metadata: {}
+    data:
+      message: '{{ states.light | selectattr("state","eq","unavailable") | map(attribute="name")
+        | list | join(",\n") }}'
+      title: Unavailable Lights
+  mode: single
+- id: '1760797937673'
+  alias: Leaving Home (all)
+  description: ''
+  triggers:
+  - trigger: zone
+    entity_id: person.abi
+    zone: zone.home
+    event: leave
+  - trigger: zone
+    entity_id: person.scott
+    zone: zone.home
+    event: leave
+  conditions:
+  - condition: not
+    conditions:
+    - condition: zone
+      entity_id: person.abi
+      zone: zone.home
+    - condition: zone
+      entity_id: person.scott
+      zone: zone.home
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      floor_id:
+      - downstairs
+      - upstairs
+  - device_id: 1e66773f0589957fe1f74cc463fb97d3
+    domain: vacuum
+    entity_id: 235e0496d1d350a6f105365dfc56e72d
+    type: clean
+  mode: single
+- id: '1760798176207'
+  alias: Returning Home (one)
+  description: ''
+  triggers:
+  - trigger: zone
+    entity_id: person.abi
+    zone: zone.home
+    event: enter
+  - trigger: zone
+    entity_id: person.scott
+    zone: zone.home
+    event: enter
+  conditions: []
+  actions:
+  - type: turn_on
+    device_id: 069fd88bb91ad07e69eaf04bac5e5eac
+    entity_id: 3a5d66424190868dcfa760b8d34d569c
+    domain: light
+  - device_id: 1e66773f0589957fe1f74cc463fb97d3
+    domain: vacuum
+    entity_id: 235e0496d1d350a6f105365dfc56e72d
+    type: dock
+  mode: single
+- id: '1761123820617'
+  alias: Downstairs Lights On
+  description: ''
+  triggers:
+  - type: motion
+    device_id: 5240d794ae00886cd34db3f1d534bf89
+    entity_id: de1e5be4873635c5d4efb48b5b39508f
+    domain: binary_sensor
+    trigger: device
+  conditions:
+  - condition: time
+    after: 06:00:00
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    data: {}
+    target:
+      area_id:
+      - kitchen
+  - if:
+    - type: is_open
+      condition: device
+      device_id: 1a2b8f1554032e3e032b9153abe64209
+      entity_id: 0bf3212ddfd68314a215d3b2a063da9b
+      domain: binary_sensor
+    then:
+    - action: light.turn_on
+      metadata: {}
+      data: {}
+      target:
+        area_id:
+        - hallway
+  mode: single
+- id: '1761123952724'
+  alias: Downstairs Lights Off
+  description: ''
+  triggers:
+  - type: no_motion
+    device_id: 5240d794ae00886cd34db3f1d534bf89
+    entity_id: de1e5be4873635c5d4efb48b5b39508f
+    domain: binary_sensor
+    trigger: device
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  conditions:
+  - condition: template
+    value_template: '{% set on_lights = expand(area_entities(''kitchen'') + area_entities(''hallway''))
+      | selectattr(''domain'', ''eq'', ''light'') | selectattr(''state'', ''eq'',
+      ''on'') | list %} {{ on_lights | count > 0 and (as_timestamp(now()) - (on_lights
+      | map(attribute=''last_changed'') | map(''as_timestamp'') | min)) > 600 }}
+
+      '
+  actions:
+  - action: light.turn_off
+    metadata: {}
+    data: {}
+    target:
+      area_id:
+      - kitchen
+      - hallway
+  mode: single
+- id: '1766692742100'
+  alias: Turn on Dylan's TV
+  description: ''
+  triggers:
+  - trigger: time
+    at: 07:00:00
+  conditions: []
+  actions:
+  - type: turn_on
+    device_id: e5859bbd4e0c0dd0ca442abe5f28980f
+    entity_id: 1c293e3e1bdc5067d33e42995634e387
+    domain: switch
+  - type: turn_on
+    device_id: c41c8c157205aba99a3bc5a4d9ea9a50
+    entity_id: 97d49a8d6caee78675851d4634abb965
+    domain: switch
+  mode: single
+- id: '1766692773601'
+  alias: Turn off Dylan's TV
+  description: ''
+  triggers:
+  - trigger: time
+    at: '20:30:00'
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: e5859bbd4e0c0dd0ca442abe5f28980f
+    entity_id: 1c293e3e1bdc5067d33e42995634e387
+    domain: switch
+  - type: turn_off
+    device_id: c41c8c157205aba99a3bc5a4d9ea9a50
+    entity_id: 97d49a8d6caee78675851d4634abb965
+    domain: switch
+  mode: single
+- id: '1769934359552'
+  alias: Turn off Leo's desk
+  description: ''
+  triggers:
+  - type: turned_on
+    device_id: bbf06a9d7da51a679c1f088ce32b7245
+    entity_id: 51caab4116fa4851bb52003a9985e4df
+    domain: switch
+    trigger: device
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: bbf06a9d7da51a679c1f088ce32b7245
+    entity_id: 51caab4116fa4851bb52003a9985e4df
+    domain: switch
+  mode: single
+- id: '1770933873208'
+  alias: Low Internet Speed Notification
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.speedtest_download
+    below: 100
+  conditions: []
+  actions:
+  - action: notify.mobile_app_pixel_8
+    metadata: {}
+    data:
+      message: 'Current server speed: {{states(''sensor.speedtest_download'') | string}}
+        MB/s'
+      title: Google mesh needs restarting
+  mode: single
+- id: '1772224559544'
+  alias: Starts remote Washer
+  description: Starts the washers cycle. This requires the washer to be set to remote
+    start mode.
+  triggers:
+  - trigger: time
+    at: 00:15:00
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    above: 90
+    enabled: true
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_export_to_grid_power'')|int > 500
+      }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    enabled: true
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_pv_all_power'')|int > 2000 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    enabled: true
+  - type: turned_on
+    device_id: e0dc2e931d0b9d07d72cc8934734063a
+    entity_id: c30e645055c919faad12fbddf31ac76e
+    domain: binary_sensor
+    trigger: device
+  conditions:
+  - condition: or
+    conditions:
+    - type: is_battery_level
+      condition: device
+      device_id: 59b1feca0b6231631a11b0ddc98343e1
+      entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+      domain: sensor
+      above: 85
+    - type: is_power
+      condition: device
+      device_id: 59b1feca0b6231631a11b0ddc98343e1
+      entity_id: b78722b2647b7810e9421c0500248a10
+      domain: sensor
+      above: 1000
+    - type: is_power
+      condition: device
+      device_id: 59b1feca0b6231631a11b0ddc98343e1
+      entity_id: db2afd0ea0f1679cb42273f3b5d983f3
+      domain: sensor
+      above: 2000
+    - condition: time
+      before: 05:00:00
+    enabled: true
+  - type: is_on
+    condition: device
+    device_id: e0dc2e931d0b9d07d72cc8934734063a
+    entity_id: c30e645055c919faad12fbddf31ac76e
+    domain: binary_sensor
+  actions:
+  - sequence:
+    - device_id: e0dc2e931d0b9d07d72cc8934734063a
+      domain: select
+      entity_id: 536ecf88c7c9a1efb4baab1b5d67b81b
+      type: select_option
+      option: run
+  mode: single
+- id: '1772273176463'
+  alias: Pause Washer
+  description: ''
+  triggers:
+  - type: battery_level
+    device_id: 59b1feca0b6231631a11b0ddc98343e1
+    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
+    domain: sensor
+    trigger: device
+    below: 75
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_pv_all_power'')|int < 500 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+  - trigger: template
+    value_template: '{{ states(''sensor.ktm0cm8032_import_from_grid_power'')|int >
+      200 }}'
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    enabled: true
+  - trigger: time
+    at: 05:00:00
+  conditions:
+  - condition: time
+    after: 04:59:00
+  - condition: template
+    value_template: '{{ (as_timestamp(states(''sensor.washing_machine_completion_time''))
+      - as_timestamp(now())) > 3600 }}'
+  - type: is_on
+    condition: device
+    device_id: e0dc2e931d0b9d07d72cc8934734063a
+    entity_id: c30e645055c919faad12fbddf31ac76e
+    domain: binary_sensor
+  actions:
+  - device_id: e0dc2e931d0b9d07d72cc8934734063a
+    domain: select
+    entity_id: 536ecf88c7c9a1efb4baab1b5d67b81b
+    type: select_option
+    option: pause
+    enabled: true
+  mode: single
+- id: '1773060696783'
+  alias: Pending Updates - Restart HA
+  description: ''
+  triggers:
+  - trigger: time
+    at: 05:45:00
+  conditions:
+  - condition: numeric_state
+    entity_id: sensor.restart_required
+    above: 0
+  actions:
+  - action: homeassistant.restart
+    metadata: {}
+    data: {}
+  - action: counter.increment
+    metadata: {}
+    target:
+      entity_id: counter.ha_restart_counter
+    data: {}
+  mode: single
+- id: '1773089269756'
+  alias: Restart Grott
+  description: ''
+  triggers:
+  - trigger: template
+    value_template: '{{ (now() - states.sensor.ktm0cm8032_last_data_update.last_updated).total_seconds()
+      / 60 > 15 }}'
+  conditions: []
+  actions:
+  - device_id: 1f24815a502f4e31fd21c6f04895e80d
+    domain: button
+    entity_id: 00f2e098273e8a8d98c2bfa8ac675c6c
+    type: press
+  - action: counter.increment
+    metadata: {}
+    target:
+      entity_id: counter.grott_restart_counter
+    data: {}
+  mode: single
+- id: '1774895401976'
+  alias: NFC Test
+  description: ''
+  triggers:
+  - trigger: tag
+    tag_id: 91c5fd53-f29b-4810-9992-83b54c5209bf
+  conditions: []
+  actions:
+  - action: light.toggle
+    metadata: {}
+    target:
+      area_id: living_room
+    data: {}
+  mode: single
+- id: '1774897088727'
+  alias: Dylan's Bedtime
+  description: ''
+  triggers:
+  - trigger: tag
+    tag_id: 9b501246-aca5-449a-a8ef-076e0e952fba
+  conditions: []
+  actions:
+  - type: turn_off
+    device_id: e5859bbd4e0c0dd0ca442abe5f28980f
+    entity_id: 1c293e3e1bdc5067d33e42995634e387
+    domain: switch
+  - type: turn_off
+    device_id: c41c8c157205aba99a3bc5a4d9ea9a50
+    entity_id: 97d49a8d6caee78675851d4634abb965
+    domain: switch
+  - type: turn_off
+    device_id: b13c2347448bc353d9fc33bbd0d4f61a
+    entity_id: 8b5d950eb4aab422991d38bb86eee2c2
+    domain: light
+  - type: turn_on
+    device_id: fe5680933042d5eb014d3710abef9aec
+    entity_id: 672f7843ca1b3961105cd03bab49128e
+    domain: switch
+  mode: single
+- id: '1774957782056'
+  alias: Scott's Bedside
+  description: ''
+  triggers:
+  - trigger: tag
+    tag_id: 01f205ee-59fb-43f6-970b-e87d1270f4a3
+  conditions: []
+  actions:
+  - type: toggle
+    device_id: ee4e1ec8856057263d9a6f3b353bbfbd
+    entity_id: e384e23b92119974670b46bbc2de1b12
+    domain: switch
+  mode: single
+- id: '1774958796025'
+  alias: Universal NFC Toggle (Fixed Targeting)
+  description: Toggles lights for floors/areas; toggles everything for specific devices.
+  triggers:
+  - trigger: event
+    event_type: tag_scanned
+  actions:
+  - variables:
+      tag_name: '{{ trigger.event.data.name | default('''') }}'
+      target_type: '{% if ''Area: '' in tag_name %} area {% elif ''Floor: '' in tag_name
+        %} floor {% elif ''Device: '' in tag_name %} device {% else %} none {% endif
+        %}'
+      target_id: '{{ tag_name.split('': '')[1] | trim | lower if target_type is not
+        none else none }}'
+      target_entities: "{% if target_type == 'area' %}\n  {{ area_entities(target_id)
+        | select('match', '^light\\.') | list }}\n{% elif target_type == 'floor' %}\n
+        \ {{ floor_entities(target_id) | select('match', '^light\\.') | list }}\n{%
+        elif target_type == 'device' %}\n  {# This handles both real Device IDs and
+        entity-like names by looking up the device first #}\n  {% set dev_id = device_id(target_id)
+        if device_id(target_id) is not none else target_id %}\n  {{ device_entities(dev_id)
+        }}\n{% else %} [] {% endif %}"
+      any_on: '{{ expand(target_entities) | selectattr(''state'', ''in'', [''on'',
+        ''open'']) | list | count > 0 }}'
+  - if:
+    - condition: template
+      value_template: '{{ target_entities | count > 0 }}'
+    then:
+    - action: homeassistant.turn_{{ 'off' if any_on else 'on' }}
+      target:
+        entity_id: '{{ target_entities }}'
+  mode: single
+- id: '1784000000001'
+  alias: Washer Cycle Complete
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.washing_machine_job_state
+    to: finish
+  conditions:
+  - condition: or
+    conditions:
+    - condition: zone
+      entity_id: person.scott
+      zone: zone.home
+    - condition: zone
+      entity_id: person.abi
+      zone: zone.home
+  actions:
+  - action: notify.mobile_app_pixel_8
+    metadata: {}
+    data:
+      message: Washing machine cycle has finished
+      title: Laundry
+  mode: single
+- id: '1784000000002'
+  alias: Dryer Cycle Complete
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.dryer_current_status
+    to: end
+  conditions:
+  - condition: or
+    conditions:
+    - condition: zone
+      entity_id: person.scott
+      zone: zone.home
+    - condition: zone
+      entity_id: person.abi
+      zone: zone.home
+  actions:
+  - action: notify.mobile_app_pixel_8
+
+# ===== Camera Person Detection Automations (Cloud Snapshots) =====
+# Uses HA's camera.snapshot service which calls async_camera_image()
+# No REST API needed - works via internal service bus
+# No P2P needed - uses Eufy cloud snapshots synced by force_sync
+
+- id: pic_doorbell
+  alias: "📸 Doorbell Person Snapshot"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.doorbell_person_detected
+      to: "on"
+  actions:
+    - action: eufy_security.force_sync
+      data: {}
+    - delay:
+        seconds: 3
+    - action: camera.snapshot
+      target:
+        entity_id: camera.doorbell
+      data:
+        filename: /config/www/snapshots/doorbell.jpg
+      continue_on_error: true
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🔔 Someone's at the Door"
+        message: "Person detected at the front door"
+        data:
+          image: "https://homeassistant.sradams.co.uk/local/snapshots/doorbell.jpg?t={{ now().timestamp() | int }}"
+          ttl: 0
+          priority: high
+
+- id: pic_driveway
+  alias: "📸 Driveway Person Snapshot"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.driveway_person_detected
+      to: "on"
+  actions:
+    - action: eufy_security.force_sync
+      data: {}
+    - delay:
+        seconds: 3
+    - action: camera.snapshot
+      target:
+        entity_id: camera.driveway
+      data:
+        filename: /config/www/snapshots/driveway.jpg
+      continue_on_error: true
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🚗 Driveway Activity"
+        message: "Person detected on the driveway"
+        data:
+          image: "https://homeassistant.sradams.co.uk/local/snapshots/driveway.jpg?t={{ now().timestamp() | int }}"
+          ttl: 0
+          priority: high
+
+- id: pic_garden
+  alias: "📸 Garden Person Snapshot"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.garden_person_detected
+      to: "on"
+  actions:
+    - action: eufy_security.force_sync
+      data: {}
+    - delay:
+        seconds: 3
+    - action: camera.snapshot
+      target:
+        entity_id: camera.garden
+      data:
+        filename: /config/www/snapshots/garden.jpg
+      continue_on_error: true
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🌿 Garden Activity"
+        message: "Person detected in the garden"
+        data:
+          image: "https://homeassistant.sradams.co.uk/local/snapshots/garden.jpg?t={{ now().timestamp() | int }}"
+          ttl: 0
+          priority: high
+
+# ===== Frigate On-Demand Detection + Snapshot Automations =====
+# Full flow:
+# 1. Enable Frigate detection (starts ffmpeg, connects to go2rtc when stream is active)
+# 2. Start P2P stream
+# 3. Wait for stream to establish
+# 4. Grab snapshot (Frigate now has real frames with detection)
+# 5. Stop P2P stream
+# 6. Disable Frigate detection (stops ffmpeg)
+
+- id: 'frigate_doorbell'
+  alias: "🎥 Frigate Stream - Doorbell Person"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.doorbell_person_detected
+      to: "on"
+  actions:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.doorbell_detect
+      continue_on_error: true
+    - action: button.press
+      target:
+        entity_id: button.doorbell_start_p2p_stream
+      continue_on_error: true
+    - delay:
+        seconds: 8
+    - action: shell_command.grab_frigate_doorbell
+      data: {}
+      continue_on_error: true
+    - action: button.press
+      target:
+        entity_id: button.doorbell_stop_p2p_stream
+      continue_on_error: true
+    - action: switch.turn_off
+      target:
+        entity_id: switch.doorbell_detect
+      continue_on_error: true
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🔔 Doorbell - Frigate Detected"
+        message: "Person detected (Frigate AI)"
+        data:
+          image: "https://homeassistant.sradams.co.uk/local/snapshots/frigate_doorbell.jpg?t={{ now().timestamp() | int }}"
+          ttl: 0
+          priority: high
+
+- id: 'frigate_driveway'
+  alias: "🎥 Frigate Stream - Driveway Person"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.driveway_person_detected
+      to: "on"
+  actions:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.driveway_detect
+      continue_on_error: true
+    - action: button.press
+      target:
+        entity_id: button.driveway_start_p2p_stream
+      continue_on_error: true
+    - delay:
+        seconds: 8
+    - action: shell_command.grab_frigate_driveway
+      data: {}
+      continue_on_error: true
+    - action: button.press
+      target:
+        entity_id: button.driveway_stop_p2p_stream
+      continue_on_error: true
+    - action: switch.turn_off
+      target:
+        entity_id: switch.driveway_detect
+      continue_on_error: true
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🚗 Driveway - Frigate Detected"
+        message: "Person detected (Frigate AI)"
+        data:
+          image: "https://homeassistant.sradams.co.uk/local/snapshots/frigate_driveway.jpg?t={{ now().timestamp() | int }}"
+          ttl: 0
+          priority: high
+
+- id: 'frigate_garden'
+  alias: "🎥 Frigate Stream - Garden Person"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.garden_person_detected
+      to: "on"
+  actions:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.garden_detect
+      continue_on_error: true
+    - action: button.press
+      target:
+        entity_id: button.garden_start_p2p_stream
+      continue_on_error: true
+    - delay:
+        seconds: 8
+    - action: shell_command.grab_frigate_garden
+      data: {}
+      continue_on_error: true
+    - action: button.press
+      target:
+        entity_id: button.garden_stop_p2p_stream
+      continue_on_error: true
+    - action: switch.turn_off
+      target:
+        entity_id: switch.garden_detect
+      continue_on_error: true
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🌿 Garden - Frigate Detected"
+        message: "Person detected (Frigate AI)"
+        data:
+          image: "https://homeassistant.sradams.co.uk/local/snapshots/frigate_garden.jpg?t={{ now().timestamp() | int }}"
+          ttl: 0
+          priority: high
