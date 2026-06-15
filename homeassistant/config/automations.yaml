@@ -1304,9 +1304,8 @@
   - action: notify.mobile_app_pixel_8
 
 # ===== Camera Person Detection Automations (Cloud Snapshots) =====
-# Uses HA's camera.snapshot service which calls async_camera_image()
-# No REST API needed - works via internal service bus
-# No P2P needed - uses Eufy cloud snapshots synced by force_sync
+# Uses HA's camera.snapshot service (internal, no auth needed)
+# Works without P2P - uses Eufy cloud snapshots
 
 - id: pic_doorbell
   alias: "📸 Doorbell Person Snapshot"
@@ -1387,50 +1386,9 @@
           priority: high
 
 # ===== Frigate On-Demand Detection + Snapshot Automations =====
-# Full flow:
-# 1. Enable Frigate detection (starts ffmpeg, connects to go2rtc when stream is active)
-# 2. Start P2P stream
-# 3. Wait for stream to establish
-# 4. Grab snapshot (Frigate now has real frames with detection)
-# 5. Stop P2P stream
-# 6. Disable Frigate detection (stops ffmpeg)
-
-- id: 'frigate_doorbell'
-  alias: "🎥 Frigate Stream - Doorbell Person"
-  triggers:
-    - trigger: state
-      entity_id: binary_sensor.doorbell_person_detected
-      to: "on"
-  actions:
-    - action: switch.turn_on
-      target:
-        entity_id: switch.doorbell_detect
-      continue_on_error: true
-    - action: button.press
-      target:
-        entity_id: button.doorbell_start_p2p_stream
-      continue_on_error: true
-    - delay:
-        seconds: 8
-    - action: shell_command.grab_frigate_doorbell
-      data: {}
-      continue_on_error: true
-    - action: button.press
-      target:
-        entity_id: button.doorbell_stop_p2p_stream
-      continue_on_error: true
-    - action: switch.turn_off
-      target:
-        entity_id: switch.doorbell_detect
-      continue_on_error: true
-    - action: notify.mobile_app_pixel_8
-      data:
-        title: "🔔 Doorbell - Frigate Detected"
-        message: "Person detected (Frigate AI)"
-        data:
-          image: "https://homeassistant.sradams.co.uk/local/snapshots/frigate_doorbell.jpg?t={{ now().timestamp() | int }}"
-          ttl: 0
-          priority: high
+# For driveway & garden (battery cameras with solar, P2P works)
+# Doorbell is wired but P2P station IP is unreachable - uses cloud snapshot above
+# Flow: enable Frigate detection -> start P2P -> wait -> grab -> stop -> disable detection
 
 - id: 'frigate_driveway'
   alias: "🎥 Frigate Stream - Driveway Person"
@@ -1448,7 +1406,7 @@
         entity_id: button.driveway_start_p2p_stream
       continue_on_error: true
     - delay:
-        seconds: 8
+        seconds: 10
     - action: shell_command.grab_frigate_driveway
       data: {}
       continue_on_error: true
@@ -1485,7 +1443,7 @@
         entity_id: button.garden_start_p2p_stream
       continue_on_error: true
     - delay:
-        seconds: 8
+        seconds: 10
     - action: shell_command.grab_frigate_garden
       data: {}
       continue_on_error: true
@@ -1505,3 +1463,9 @@
           image: "https://homeassistant.sradams.co.uk/local/snapshots/frigate_garden.jpg?t={{ now().timestamp() | int }}"
           ttl: 0
           priority: high
+
+# Doorbell Frigate P2P is disabled because the doorbell station IP is unreachable.
+# Cloud snapshots work fine via the pic_doorbell automation above.
+# To re-enable, find the doorbell's current IP and set it in:
+# /media/small_boi/docker/eufy-security/.env
+# STATION_IP_ADDRESSES=T8223510243342AA:192.168.86.XXX
