@@ -1,0 +1,120 @@
+
+stream_doorbell:
+  alias: "📹 Start Doorbell Stream"
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.doorbell_start_p2p_stream
+    - delay:
+        seconds: 20
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🎥 Doorbell Stream Active"
+        message: "View at http://192.168.86.250:5000"
+
+stop_doorbell:
+  alias: "⏹ Stop Doorbell Stream"
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.doorbell_stop_p2p_stream
+
+stream_driveway:
+  alias: "📹 Start Driveway Stream"
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.driveway_start_p2p_stream
+    - delay:
+        seconds: 20
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🎥 Driveway Stream Active"
+        message: "View at http://192.168.86.250:5000"
+
+stop_driveway:
+  alias: "⏹ Stop Driveway Stream"
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.driveway_stop_p2p_stream
+
+stream_garden:
+  alias: "📹 Start Garden Stream"
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.garden_start_p2p_stream
+    - delay:
+        seconds: 20
+    - action: notify.mobile_app_pixel_8
+      data:
+        title: "🎥 Garden Stream Active"
+        message: "View at http://192.168.86.250:5000"
+
+stop_garden:
+  alias: "⏹ Stop Garden Stream"
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.garden_stop_p2p_stream
+
+refresh_camera_dashboard:
+  alias: "🔄 Refresh All Camera Dashboard Images"
+  description: "Force syncs all Eufy cameras and takes fresh snapshots for the dashboard"
+  fields:
+    camera:
+      description: "Camera to refresh (optional - leave blank for all)"
+      example: "doorbell"
+      required: false
+      selector:
+        select:
+          options:
+            - ""
+            - doorbell
+            - driveway
+            - garden
+  sequence:
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ camera == '' or camera == 'doorbell' }}"
+          sequence:
+            - action: eufy_security.force_sync
+              data: {}
+            - delay:
+                seconds: 3
+            - action: camera.snapshot
+              target:
+                entity_id: camera.doorbell
+              data:
+                filename: /config/www/snapshots/doorbell.jpg
+              continue_on_error: true
+        - conditions:
+            - condition: template
+              value_template: "{{ camera == '' or camera == 'driveway' }}"
+          sequence:
+            - action: eufy_security.force_sync
+              data: {}
+            - delay:
+                seconds: 3
+            - action: camera.snapshot
+              target:
+                entity_id: camera.driveway
+              data:
+                filename: /config/www/snapshots/driveway.jpg
+              continue_on_error: true
+        - conditions:
+            - condition: template
+              value_template: "{{ camera == '' or camera == 'garden' }}"
+          sequence:
+            - action: eufy_security.force_sync
+              data: {}
+            - delay:
+                seconds: 3
+            - action: camera.snapshot
+              target:
+                entity_id: camera.garden
+              data:
+                filename: /config/www/snapshots/garden.jpg
+              continue_on_error: true
