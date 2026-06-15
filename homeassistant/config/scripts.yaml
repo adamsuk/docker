@@ -61,60 +61,56 @@ stop_garden:
 
 refresh_camera_dashboard:
   alias: "🔄 Refresh All Camera Dashboard Images"
-  description: "Force syncs all Eufy cameras and takes fresh snapshots for the dashboard"
+  description: "Force syncs all Eufy cameras and takes fresh snapshots for the dashboard. Leave camera blank to refresh all."
   fields:
     camera:
-      description: "Camera to refresh (optional - leave blank for all)"
+      description: "Camera to refresh (blank = all)"
       example: "doorbell"
       required: false
       selector:
-        select:
-          options:
-            - ""
-            - doorbell
-            - driveway
-            - garden
+        text:
   sequence:
-    - choose:
-        - conditions:
-            - condition: template
-              value_template: "{{ camera == '' or camera == 'doorbell' }}"
-          sequence:
-            - action: eufy_security.force_sync
-              data: {}
-            - delay:
-                seconds: 3
-            - action: camera.snapshot
-              target:
-                entity_id: camera.doorbell
-              data:
-                filename: /config/www/snapshots/doorbell.jpg
-              continue_on_error: true
-        - conditions:
-            - condition: template
-              value_template: "{{ camera == '' or camera == 'driveway' }}"
-          sequence:
-            - action: eufy_security.force_sync
-              data: {}
-            - delay:
-                seconds: 3
-            - action: camera.snapshot
-              target:
-                entity_id: camera.driveway
-              data:
-                filename: /config/www/snapshots/driveway.jpg
-              continue_on_error: true
-        - conditions:
-            - condition: template
-              value_template: "{{ camera == '' or camera == 'garden' }}"
-          sequence:
-            - action: eufy_security.force_sync
-              data: {}
-            - delay:
-                seconds: 3
-            - action: camera.snapshot
-              target:
-                entity_id: camera.garden
-              data:
-                filename: /config/www/snapshots/garden.jpg
-              continue_on_error: true
+    - variables:
+        should_refresh: "{{ camera == '' or camera == 'doorbell' }}"
+    - if:
+        - condition: template
+          value_template: "{{ camera == '' or camera == 'doorbell' }}"
+      then:
+        - action: eufy_security.force_sync
+          data: {}
+        - delay:
+            seconds: 3
+        - action: camera.snapshot
+          target:
+            entity_id: camera.doorbell
+          data:
+            filename: /config/www/snapshots/doorbell.jpg
+          continue_on_error: true
+    - if:
+        - condition: template
+          value_template: "{{ camera == '' or camera == 'driveway' }}"
+      then:
+        - action: eufy_security.force_sync
+          data: {}
+        - delay:
+            seconds: 3
+        - action: camera.snapshot
+          target:
+            entity_id: camera.driveway
+          data:
+            filename: /config/www/snapshots/driveway.jpg
+          continue_on_error: true
+    - if:
+        - condition: template
+          value_template: "{{ camera == '' or camera == 'garden' }}"
+      then:
+        - action: eufy_security.force_sync
+          data: {}
+        - delay:
+            seconds: 3
+        - action: camera.snapshot
+          target:
+            entity_id: camera.garden
+          data:
+            filename: /config/www/snapshots/garden.jpg
+          continue_on_error: true
