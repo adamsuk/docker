@@ -1375,19 +1375,9 @@
         entity_id: button.driveway_start_p2p_stream
       continue_on_error: true
     - delay:
-        seconds: 8
-    - action: switch.turn_on
-      target:
-        entity_id: switch.driveway_detect
-      continue_on_error: true
-    - delay:
-        seconds: 6
+        seconds: 12
     - action: shell_command.grab_frigate_driveway
       data: {}
-      continue_on_error: true
-    - action: switch.turn_off
-      target:
-        entity_id: switch.driveway_detect
       continue_on_error: true
     - action: button.press
       target:
@@ -1414,19 +1404,9 @@
         entity_id: button.garden_start_p2p_stream
       continue_on_error: true
     - delay:
-        seconds: 8
-    - action: switch.turn_on
-      target:
-        entity_id: switch.garden_detect
-      continue_on_error: true
-    - delay:
-        seconds: 6
+        seconds: 12
     - action: shell_command.grab_frigate_garden
       data: {}
-      continue_on_error: true
-    - action: switch.turn_off
-      target:
-        entity_id: switch.garden_detect
       continue_on_error: true
     - action: button.press
       target:
