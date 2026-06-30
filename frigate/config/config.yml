@@ -4,23 +4,25 @@ mqtt:
   port: 1883
   topic_prefix: frigate
   client_id: frigate
-
-# No go2rtc stream proxies - the Eufy integration pushes streams
-# dynamically via go2rtc API when P2P streams are active.
-
 go2rtc:
-  streams: {}
-
+  streams:
+    T8B0051124294873:
+      - tcp://127.0.0.1:65535
+      - rtsp://127.0.0.1:8554/camera.driveway
+    T8134P2024410983:
+      - tcp://127.0.0.1:65535
+      - rtsp://127.0.0.1:8554/camera.garden
+    T8223510243342AA:
+      - tcp://127.0.0.1:65535
+      - rtsp://127.0.0.1:8554/camera.doorbell
 detectors:
   cpu1:
-    type: cpu
     num_threads: 2
-
+    type: cpu
 birdseye:
   enabled: false
 audio:
   enabled: false
-
 objects:
   track:
     - person
@@ -28,29 +30,26 @@ objects:
     person:
       min_score: 0.7
       threshold: 0.7
-
 record:
   enabled: true
   alerts:
-    retain: {}
     pre_capture: 5
     post_capture: 5
+    retain: {}
   detections:
-    retain: {}
     pre_capture: 5
     post_capture: 5
+    retain: {}
   continuous:
     days: 0
   motion:
     days: 7
-
 snapshots:
   enabled: true
-  timestamp: true
   bounding_box: true
+  timestamp: true
   retain:
     default: 30
-
 cameras:
   driveway:
     enabled: true
@@ -61,7 +60,7 @@ cameras:
           roles:
             - detect
     detect:
-      enabled: false                    # Battery camera - enable via MQTT/API when P2P stream is active
+      enabled: false
       width: 1280
       height: 720
       fps: 3
@@ -70,10 +69,6 @@ cameras:
       bounding_box: true
       retain:
         default: 30
-    objects:
-      track:
-        - person
-
   doorbell:
     enabled: true
     ffmpeg:
@@ -83,7 +78,7 @@ cameras:
           roles:
             - detect
     detect:
-      enabled: false                    # Battery camera - enable via MQTT/API when P2P stream is active
+      enabled: false
       width: 1280
       height: 720
       fps: 3
@@ -92,10 +87,6 @@ cameras:
       bounding_box: true
       retain:
         default: 30
-    objects:
-      track:
-        - person
-
   garden:
     enabled: true
     ffmpeg:
@@ -105,7 +96,7 @@ cameras:
           roles:
             - detect
     detect:
-      enabled: false                    # Battery camera - enable via MQTT/API when P2P stream is active
+      enabled: false
       width: 1280
       height: 720
       fps: 3
@@ -114,10 +105,6 @@ cameras:
       bounding_box: true
       retain:
         default: 30
-    objects:
-      track:
-        - person
-
 motion:
   threshold: 30
   contour_area: 10
