@@ -1269,154 +1269,159 @@
       message: Washing machine cycle has finished
       title: Laundry
   mode: single
-- id: '1784000000002'
-  alias: Dryer Cycle Complete
-
-
-# ================================================================
-# CAMERA AUTOMATIONS (v5 - Fixed Detection Order)
-# ================================================================
-# Cloud snapshots: force_sync → camera.snapshot → notify
-# Frigate P2P: start P2P → wait → enable detect → wait → grab → disable → stop → notify
-# ================================================================
-
-# ---------- CLOUD SNAPSHOTS (All 3 cameras) ----------
-
 - id: snap_doorbell
-  alias: "📸 Doorbell Cloud Snapshot"
+  alias: "\U0001F4F8 Doorbell Cloud Snapshot"
   triggers:
-    - trigger: state
-      entity_id: binary_sensor.doorbell_person_detected
-      to: "on"
+  - trigger: state
+    entity_id: binary_sensor.doorbell_person_detected
+    to: 'on'
   actions:
-    - action: eufy_security.force_sync
-      data: {}
-    - delay:
-        seconds: 3
-    - action: camera.snapshot
-      target:
-        entity_id: camera.doorbell
+  - action: eufy_security.force_sync
+    data: {}
+  - delay:
+      seconds: 3
+  - action: camera.snapshot
+    target:
+      entity_id: camera.doorbell
+    data:
+      filename: /config/www/snapshots/doorbell.jpg
+    continue_on_error: true
+  - action: notify.mobile_app_pixel_8
+    data:
+      title: "\U0001F514 Someone's at the Door"
+      message: Person detected at the front door
       data:
-        filename: /config/www/snapshots/doorbell.jpg
-      continue_on_error: true
-    - action: notify.mobile_app_pixel_8
-      data:
-        title: "🔔 Someone's at the Door"
-        message: "Person detected at the front door"
-        data:
-          image: "https://homeassistant.sradams.co.uk/local/snapshots/doorbell.jpg?t={{ now().timestamp() | int }}"
-          ttl: 0
-          priority: high
-
+        image: https://homeassistant.sradams.co.uk/local/snapshots/doorbell.jpg?t={{
+          now().timestamp() | int }}
+        ttl: 0
+        priority: high
 - id: snap_driveway
-  alias: "📸 Driveway Cloud Snapshot"
+  alias: "\U0001F4F8 Driveway Cloud Snapshot"
   triggers:
-    - trigger: state
-      entity_id: binary_sensor.driveway_person_detected
-      to: "on"
+  - trigger: state
+    entity_id: binary_sensor.driveway_person_detected
+    to: 'on'
   actions:
-    - action: eufy_security.force_sync
-      data: {}
-    - delay:
-        seconds: 3
-    - action: camera.snapshot
-      target:
-        entity_id: camera.driveway
+  - action: eufy_security.force_sync
+    data: {}
+  - delay:
+      seconds: 3
+  - action: camera.snapshot
+    target:
+      entity_id: camera.driveway
+    data:
+      filename: /config/www/snapshots/driveway.jpg
+    continue_on_error: true
+  - action: notify.mobile_app_pixel_8
+    data:
+      title: "\U0001F697 Driveway Activity"
+      message: Person detected on the driveway
       data:
-        filename: /config/www/snapshots/driveway.jpg
-      continue_on_error: true
-    - action: notify.mobile_app_pixel_8
-      data:
-        title: "🚗 Driveway Activity"
-        message: "Person detected on the driveway"
-        data:
-          image: "https://homeassistant.sradams.co.uk/local/snapshots/driveway.jpg?t={{ now().timestamp() | int }}"
-          ttl: 0
-          priority: high
-
+        image: https://homeassistant.sradams.co.uk/local/snapshots/driveway.jpg?t={{
+          now().timestamp() | int }}
+        ttl: 0
+        priority: high
 - id: snap_garden
-  alias: "📸 Garden Cloud Snapshot"
+  alias: "\U0001F4F8 Garden Cloud Snapshot"
   triggers:
-    - trigger: state
-      entity_id: binary_sensor.garden_person_detected
-      to: "on"
+  - trigger: state
+    entity_id: binary_sensor.garden_person_detected
+    to: 'on'
   actions:
-    - action: eufy_security.force_sync
-      data: {}
-    - delay:
-        seconds: 3
-    - action: camera.snapshot
-      target:
-        entity_id: camera.garden
+  - action: eufy_security.force_sync
+    data: {}
+  - delay:
+      seconds: 3
+  - action: camera.snapshot
+    target:
+      entity_id: camera.garden
+    data:
+      filename: /config/www/snapshots/garden.jpg
+    continue_on_error: true
+  - action: notify.mobile_app_pixel_8
+    data:
+      title: "\U0001F33F Garden Activity"
+      message: Person detected in the garden
       data:
-        filename: /config/www/snapshots/garden.jpg
-      continue_on_error: true
-    - action: notify.mobile_app_pixel_8
-      data:
-        title: "🌿 Garden Activity"
-        message: "Person detected in the garden"
-        data:
-          image: "https://homeassistant.sradams.co.uk/local/snapshots/garden.jpg?t={{ now().timestamp() | int }}"
-          ttl: 0
-          priority: high
-
-# ---------- FRIGATE P2P DETECTION (Driveway & Garden only) ----------
-# CORRECT ORDER: P2P first → THEN detection (after stream is active)
-
+        image: https://homeassistant.sradams.co.uk/local/snapshots/garden.jpg?t={{
+          now().timestamp() | int }}
+        ttl: 0
+        priority: high
 - id: frig_driveway
-  alias: "🎥 Frigate Driveway Detection"
+  alias: "\U0001F3A5 Frigate Driveway Detection"
   triggers:
-    - trigger: state
-      entity_id: binary_sensor.driveway_person_detected
-      to: "on"
+  - trigger: state
+    entity_id: binary_sensor.driveway_person_detected
+    to: 'on'
   actions:
-    - action: button.press
-      target:
-        entity_id: button.driveway_start_p2p_stream
-      continue_on_error: true
-    - delay:
-        seconds: 12
-    - action: shell_command.grab_frigate_driveway
-      data: {}
-      continue_on_error: true
-    - action: button.press
-      target:
-        entity_id: button.driveway_stop_p2p_stream
-      continue_on_error: true
-    - action: notify.mobile_app_pixel_8
+  - action: button.press
+    target:
+      entity_id: button.driveway_start_p2p_stream
+    continue_on_error: true
+  - delay:
+      seconds: 8
+  - action: switch.turn_on
+    target:
+      entity_id: switch.driveway_detect
+    continue_on_error: true
+  - delay:
+      seconds: 6
+  - action: shell_command.grab_frigate_driveway
+    data: {}
+    continue_on_error: true
+  - action: switch.turn_off
+    target:
+      entity_id: switch.driveway_detect
+    continue_on_error: true
+  - action: button.press
+    target:
+      entity_id: button.driveway_stop_p2p_stream
+    continue_on_error: true
+  - action: notify.mobile_app_pixel_8
+    data:
+      title: "\U0001F697 Driveway - Frigate AI"
+      message: Person detected (Frigate AI)
       data:
-        title: "🚗 Driveway - Frigate AI"
-        message: "Person detected (Frigate AI)"
-        data:
-          image: "https://homeassistant.sradams.co.uk/local/snapshots/frigate_driveway.jpg?t={{ now().timestamp() | int }}"
-          ttl: 0
-          priority: high
-
+        image: https://homeassistant.sradams.co.uk/local/snapshots/frigate_driveway.jpg?t={{
+          now().timestamp() | int }}
+        ttl: 0
+        priority: high
 - id: frig_garden
-  alias: "🎥 Frigate Garden Detection"
+  alias: "\U0001F3A5 Frigate Garden Detection"
   triggers:
-    - trigger: state
-      entity_id: binary_sensor.garden_person_detected
-      to: "on"
+  - trigger: state
+    entity_id: binary_sensor.garden_person_detected
+    to: 'on'
   actions:
-    - action: button.press
-      target:
-        entity_id: button.garden_start_p2p_stream
-      continue_on_error: true
-    - delay:
-        seconds: 12
-    - action: shell_command.grab_frigate_garden
-      data: {}
-      continue_on_error: true
-    - action: button.press
-      target:
-        entity_id: button.garden_stop_p2p_stream
-      continue_on_error: true
-    - action: notify.mobile_app_pixel_8
+  - action: button.press
+    target:
+      entity_id: button.garden_start_p2p_stream
+    continue_on_error: true
+  - delay:
+      seconds: 8
+  - action: switch.turn_on
+    target:
+      entity_id: switch.garden_detect
+    continue_on_error: true
+  - delay:
+      seconds: 6
+  - action: shell_command.grab_frigate_garden
+    data: {}
+    continue_on_error: true
+  - action: switch.turn_off
+    target:
+      entity_id: switch.garden_detect
+    continue_on_error: true
+  - action: button.press
+    target:
+      entity_id: button.garden_stop_p2p_stream
+    continue_on_error: true
+  - action: notify.mobile_app_pixel_8
+    data:
+      title: "\U0001F33F Garden - Frigate AI"
+      message: Person detected (Frigate AI)
       data:
-        title: "🌿 Garden - Frigate AI"
-        message: "Person detected (Frigate AI)"
-        data:
-          image: "https://homeassistant.sradams.co.uk/local/snapshots/frigate_garden.jpg?t={{ now().timestamp() | int }}"
-          ttl: 0
-          priority: high
+        image: https://homeassistant.sradams.co.uk/local/snapshots/frigate_garden.jpg?t={{
+          now().timestamp() | int }}
+        ttl: 0
+        priority: high
