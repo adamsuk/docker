@@ -6,7 +6,7 @@ tts:
   - platform: google_translate
 
 http:
-  ip_ban_enabled: false
+  ip_ban_enabled: true
   login_attempts_threshold: 5
   use_x_forwarded_for: true
   trusted_proxies:
