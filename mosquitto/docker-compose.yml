@@ -7,7 +7,9 @@ services:
       - ./data:/mosquitto/data
       - ./log:/mosquitto/log
     ports:
-      - 1883:1883
+      - 1883:1883     # MQTT
+      - 8883:8883     # MQTT over TLS
+      - 9001:9001     # MQTT over WebSockets
     restart: unless-stopped
     network_mode: host
     labels:
