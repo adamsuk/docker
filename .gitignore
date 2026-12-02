@@ -31,3 +31,4 @@
 !homeassistant/config/configuration.yaml
 !swag/config/nginx/proxy-confs/homeassistant.subdomain.conf
 !homeassistant/config/scripts.yaml
+*.env
