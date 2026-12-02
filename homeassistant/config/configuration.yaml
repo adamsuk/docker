@@ -44,6 +44,19 @@ mqtt_statestream:
       - sensor.solcast_pv_forecast_forecast_next_hour
       - sensor.solcast_pv_forecast_power_in_1_hour
 
+emulated_hue:
+  host_ip: 192.168.68.250
+  listen_port: 80
+  type: alexa
+  expose_by_default: false
+  entities:
+    switch.living_room_lamp:
+      name: "Living Room Lamp"
+      hidden: false
+    light.abi_s_light:
+      name: "Abi's Light"
+      hidden: false
+
 recorder:
   purge_keep_days: 14
   exclude:
