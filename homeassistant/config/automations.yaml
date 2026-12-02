@@ -1334,6 +1334,20 @@
           now().timestamp() | int }}
         ttl: 0
         priority: high
+- id: '1783336134266'
+  alias: MQTT Command (incomming)
+  description: ''
+  triggers:
+  - trigger: mqtt
+    options:
+      topic: ha/external_command
+  conditions: []
+  actions:
+  - target:
+      entity_id: '{{ trigger.payload_json.entity }}'
+    action: '{{ trigger.payload_json.entity.split(''.'')[0] }}.{{ trigger.payload_json.action
+      }}'
+  mode: single
 - id: '1796199467034'
   alias: Select Charging Car
   description: Set the Ohme vehicle to the Leaf or Mach-E parked on the driveway.

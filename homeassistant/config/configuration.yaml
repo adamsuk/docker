@@ -33,6 +33,17 @@ automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
 
+mqtt_statestream:
+  base_topic: '3405233c-a02c-46ed-b787-913ecf8c53ee'
+  publish_attributes: false
+  publish_timestamps: false
+  include:
+    entities:
+      # - sensor.ktm0cm8032_pv_all_power
+      - input_number.urp_power_simulator
+      - sensor.solcast_pv_forecast_forecast_next_hour
+      - sensor.solcast_pv_forecast_power_in_1_hour
+
 recorder:
   purge_keep_days: 14
   exclude:
