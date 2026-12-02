@@ -10,6 +10,9 @@ services:
       - TZ=Europe/London
     restart: unless-stopped
     network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
     #labels:
     #  - "com.centurylinklabs.watchtower.enable=true"
     extra_hosts:
