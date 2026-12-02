@@ -28,6 +28,20 @@ birdseye:
 audio:
   enabled: false
 
+# Names a car tracked on the drive. Classes (Mach-E, Leaf, none) are
+# trained from this camera in Frigate's Classification page. A match is
+# stored as the car's sub_label. "none" is left unlabeled.
+classification:
+  custom:
+    driveway_car:
+      enabled: true
+      name: driveway_car
+      threshold: 0.8
+      object_config:
+        objects:
+          - car
+        classification_type: sub_label
+
 objects:
   track:
     - person

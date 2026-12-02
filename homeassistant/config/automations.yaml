@@ -1334,3 +1334,33 @@
           now().timestamp() | int }}
         ttl: 0
         priority: high
+- id: '1796199467034'
+  alias: Select Charging Car
+  description: Set the Ohme vehicle to the Leaf or Mach-E parked on the driveway.
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.driveway_parked_car
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: sensor.ohme_status
+      state:
+      - unavailable
+  actions:
+  - variables:
+      wanted: '{% set profiles = {''Leaf'': ''Nissan Leaf (2015-2018)'', ''Mach-E'':
+        ''Ford Mustang Mach-E (2021-2022)''} %}{{ profiles.get(states(''sensor.driveway_parked_car''),
+        '''') }}'
+  - if:
+    - condition: template
+      value_template: '{{ wanted | length > 0 and wanted != states(''select.ohme_vehicle'')
+        }}'
+    then:
+    - action: select.select_option
+      target:
+        entity_id: select.ohme_vehicle
+      data:
+        option: '{{ wanted }}'
+  mode: single

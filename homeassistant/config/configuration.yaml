@@ -51,3 +51,33 @@ recorder:
 shell_command:
   save_eufy_garden: "python3 /config/save_eufy_snap.py garden /config/www/snapshots/garden.jpg"
   grab_frigate_garden: "python3 /config/grab_frigate_snap.py garden /config/www/snapshots/frigate_garden.jpg"
+
+# Which car is parked on the drive (Frigate LPR sub_label in parking_spot zone)
+template:
+  - trigger:
+      - trigger: mqtt
+        topic: frigate/events
+        value_template: "{{ value_json.after.camera }}"
+        payload: driveway_camera
+    sensor:
+      - name: Driveway parked car
+        unique_id: driveway_parked_car
+        icon: mdi:car
+        state: >
+          {% set p = trigger.payload_json %}{% set a = p.after %}
+          {% set prev = this.state if this.state is defined and this.state not in ['unknown','unavailable'] else 'None' %}
+          {% set prev_id = this.attributes.event_id if this.attributes is defined else none %}
+          {% if a.label != 'car' %}{{ prev }}
+          {% elif p.type != 'end' and 'parking_spot' in (a.current_zones or []) %}
+            {% set sl = a.sub_label %}
+            {% set name = sl[0] if sl is not string and sl is iterable and sl|length > 0 else sl %}
+            {% if name %}{{ name }}{% elif prev in ['Mach-E', 'Leaf'] %}{{ prev }}{% else %}Unknown car{% endif %}
+          {% elif a.id == prev_id %}None
+          {% else %}{{ prev }}{% endif %}
+        attributes:
+          event_id: >
+            {% set p = trigger.payload_json %}{% set a = p.after %}
+            {% set prev_id = this.attributes.event_id if this.attributes is defined else none %}
+            {% if a.label == 'car' and p.type != 'end' and 'parking_spot' in (a.current_zones or []) %}{{ a.id }}
+            {% elif a.id == prev_id %}{{ none }}
+            {% else %}{{ prev_id }}{% endif %}
