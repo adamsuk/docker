@@ -6,6 +6,12 @@ services:
       - ./grott/output:/tmp/grottlog/
       - ./grott/config/grott.ini:/app/grott.ini
       - ./grott/config/grott.ini:/grott.ini
+      - ./grott/config/grottproxy.py:/app/grottproxy.py
+      - ./grott/config/T065104XSPH.json:/app/T065104XSPH.json
+      - ./grott/config/T0651NNXSPH.json:/app/T0651NNXSPH.json
+      - ./grott/config/grottwrap.sh:/app/grottwrap.sh
+      - ./grott/config/grott_health_server.py:/app/grott_health_server.py
+      - ./grott/config/grott_health.sh:/app/grott_health.sh
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
     ports:
@@ -16,6 +22,11 @@ services:
     environment:
       - TZ=Europe/London
       - PYTHONUNBUFFERED=1
-      - gblockcmd=True
       - gincludeall=True
     network_mode: host
+    healthcheck:
+      test: ["CMD-SHELL", "/app/grott_health.sh"]
+      interval: 15s
+      timeout: 5s
+      retries: 2
+      start_period: 30s
