@@ -15,12 +15,6 @@
     domain: sensor
     trigger: device
     above: 94
-  - type: battery_level
-    device_id: 59b1feca0b6231631a11b0ddc98343e1
-    entity_id: b7fb893a94d957bb6ba83d53b67a8d77
-    domain: sensor
-    trigger: device
-    above: 100
   conditions:
   - condition: template
     value_template: '{{ states(''sensor.ktm0cm8032_import_from_grid_power'')|int <
@@ -38,43 +32,42 @@
     device_id: 840ff2dedb6b91ac3d7381f4c1076daf
     entity_id: 262c39881b32bbb9f56c5671ddd6788b
     domain: switch
-  - type: turn_on
-    device_id: d70c24dc5299d74b9ee17f3a532c4635
-    entity_id: cf394911464dabefb487e842146ff957
-    domain: switch
+    continue_on_error: true
+  - action: switch.turn_on
+    metadata: {}
+    target:
+      device_id: df058f0aee0fecb71aa0a14b537f8cac
+    data: {}
+  - action: climate.set_hvac_mode
+    metadata: {}
+    target:
+      entity_id: climate.hive_receiver_thermostat_water
+    data:
+      hvac_mode: 'off'
   - action: water_heater.turn_off
     metadata: {}
     data: {}
     target:
       device_id: 94af35bd12409dd02ee58cf0b08912b1
-  - action: water_heater.turn_off
-    target:
-      device_id:
-      - 94af35bd12409dd02ee58cf0b08912b1
-    data: {}
+    enabled: false
   - action: water_heater.set_operation_mode
     data:
       operation_mode: 'off'
     target:
       device_id:
       - 94af35bd12409dd02ee58cf0b08912b1
+    enabled: false
+  - action: water_heater.turn_off
+    target:
+      device_id:
+      - 94af35bd12409dd02ee58cf0b08912b1
+    data: {}
+    enabled: false
   - delay:
       hours: 0
       minutes: 0
       seconds: 30
       milliseconds: 0
-  - if:
-    - condition: device
-      type: is_off
-      device_id: 840ff2dedb6b91ac3d7381f4c1076daf
-      entity_id: 262c39881b32bbb9f56c5671ddd6788b
-      domain: switch
-      enabled: true
-    then:
-    - type: turn_on
-      device_id: d70c24dc5299d74b9ee17f3a532c4635
-      entity_id: cf394911464dabefb487e842146ff957
-      domain: switch
     enabled: false
   mode: single
 - id: '1720945540486'
@@ -123,42 +116,41 @@
       device_id: 840ff2dedb6b91ac3d7381f4c1076daf
       entity_id: 262c39881b32bbb9f56c5671ddd6788b
       domain: switch
-    - condition: device
-      type: is_on
-      device_id: d70c24dc5299d74b9ee17f3a532c4635
-      entity_id: cf394911464dabefb487e842146ff957
-      domain: switch
+    - condition: switch.is_on
+      target:
+        device_id: df058f0aee0fecb71aa0a14b537f8cac
+      options:
+        behavior: any
+        for: 00:00:00
   actions:
   - type: turn_off
     device_id: 840ff2dedb6b91ac3d7381f4c1076daf
     entity_id: 262c39881b32bbb9f56c5671ddd6788b
     domain: switch
-  - type: turn_off
-    device_id: d70c24dc5299d74b9ee17f3a532c4635
-    entity_id: cf394911464dabefb487e842146ff957
-    domain: switch
+    continue_on_error: true
+  - action: switch.turn_off
+    metadata: {}
+    target:
+      device_id: df058f0aee0fecb71aa0a14b537f8cac
+    data: {}
+  - action: climate.set_hvac_mode
+    metadata: {}
+    target:
+      entity_id: climate.hive_receiver_thermostat_water
+    data:
+      hvac_mode: heat
   - action: water_heater.set_operation_mode
     data:
       operation_mode: eco
     target:
       device_id:
       - 94af35bd12409dd02ee58cf0b08912b1
+    enabled: false
   - delay:
       hours: 0
       minutes: 0
       seconds: 30
       milliseconds: 0
-  - if:
-    - condition: device
-      type: is_on
-      device_id: 840ff2dedb6b91ac3d7381f4c1076daf
-      entity_id: 262c39881b32bbb9f56c5671ddd6788b
-      domain: switch
-    then:
-    - type: turn_off
-      device_id: d70c24dc5299d74b9ee17f3a532c4635
-      entity_id: cf394911464dabefb487e842146ff957
-      domain: switch
     enabled: false
   mode: single
 - id: '1729970339325'
@@ -348,8 +340,8 @@
   description: ''
   triggers:
   - type: occupied
-    device_id: 1c9e97c6ee291d27bce7b7b8332c9f27
-    entity_id: 9813e3873de2cbd61bdd43fc68655a6e
+    device_id: a7fd12b06296a2408a890f0dce89468d
+    entity_id: efb84a939f01fa641b6b7b68135cb617
     domain: binary_sensor
     trigger: device
   conditions:
@@ -360,17 +352,15 @@
     metadata: {}
     data: {}
     target:
-      entity_id:
-      - light.study_light
-      - light.study_lamp
+      area_id: study
   mode: single
 - id: '1742390066725'
   alias: Study Lights Off
   description: ''
   triggers:
   - type: not_occupied
-    device_id: 1c9e97c6ee291d27bce7b7b8332c9f27
-    entity_id: 9813e3873de2cbd61bdd43fc68655a6e
+    device_id: a7fd12b06296a2408a890f0dce89468d
+    entity_id: efb84a939f01fa641b6b7b68135cb617
     domain: binary_sensor
     trigger: device
     for:
@@ -383,9 +373,7 @@
     metadata: {}
     data: {}
     target:
-      entity_id:
-      - light.study_light
-      - light.study_lamp
+      area_id: study
   mode: single
 - id: '1743607719946'
   alias: Electric Tariff Select
@@ -444,7 +432,7 @@
     domain: number
     entity_id: eebef652d822b4cb28e85a1523af104e
     type: set_value
-    value: 55
+    value: 90
   mode: single
 - id: '1744469041772'
   alias: Car Charger Max Charge on (solar)
@@ -522,6 +510,7 @@
     type: set_value
     value: 1
     continue_on_error: true
+    enabled: false
   - device_id: fb44cea15fa081eb30d3cd398b74bea7
     domain: select
     entity_id: d1b680b6b7c23ed37fe121c932c44286
@@ -590,7 +579,7 @@
     domain: number
     entity_id: eebef652d822b4cb28e85a1523af104e
     type: set_value
-    value: 100
+    value: 90
     continue_on_error: true
   - type: turn_on
     device_id: fb44cea15fa081eb30d3cd398b74bea7
@@ -875,24 +864,22 @@
     event: enter
   conditions: []
   actions:
-  - type: turn_on
-    device_id: 069fd88bb91ad07e69eaf04bac5e5eac
-    entity_id: 3a5d66424190868dcfa760b8d34d569c
-    domain: light
-  - device_id: 1e66773f0589957fe1f74cc463fb97d3
-    domain: vacuum
-    entity_id: 235e0496d1d350a6f105365dfc56e72d
-    type: dock
+  - action: light.turn_on
+    metadata: {}
+    target:
+      area_id: hallway
+    data: {}
   mode: single
 - id: '1761123820617'
   alias: Downstairs Lights On
   description: ''
   triggers:
-  - type: motion
-    device_id: 5240d794ae00886cd34db3f1d534bf89
-    entity_id: de1e5be4873635c5d4efb48b5b39508f
-    domain: binary_sensor
-    trigger: device
+  - trigger: occupancy.detected
+    target:
+      device_id: 0803364a6ead3c5689530f810d643656
+    options:
+      for: 00:00:00
+      behavior: each
   conditions:
   - condition: time
     after: 06:00:00
@@ -904,11 +891,13 @@
       area_id:
       - kitchen
   - if:
-    - type: is_open
-      condition: device
-      device_id: 1a2b8f1554032e3e032b9153abe64209
-      entity_id: 0bf3212ddfd68314a215d3b2a063da9b
-      domain: binary_sensor
+    - condition: not
+      conditions:
+      - type: is_not_open
+        condition: device
+        device_id: 415ee6f864bc9db5efc9426b0bac74a4
+        entity_id: b45c2d9aa9f475c305de3d3e097279f4
+        domain: binary_sensor
     then:
     - action: light.turn_on
       metadata: {}
@@ -921,15 +910,15 @@
   alias: Downstairs Lights Off
   description: ''
   triggers:
-  - type: no_motion
-    device_id: 5240d794ae00886cd34db3f1d534bf89
-    entity_id: de1e5be4873635c5d4efb48b5b39508f
-    domain: binary_sensor
-    trigger: device
-    for:
-      hours: 0
-      minutes: 5
-      seconds: 0
+  - trigger: occupancy.cleared
+    target:
+      device_id: 0803364a6ead3c5689530f810d643656
+    options:
+      for:
+        hours: 0
+        minutes: 5
+        seconds: 0
+      behavior: all
   conditions: []
   actions:
   - action: light.turn_off
@@ -1070,6 +1059,7 @@
     device_id: e0dc2e931d0b9d07d72cc8934734063a
     entity_id: c30e645055c919faad12fbddf31ac76e
     domain: binary_sensor
+    enabled: false
   actions:
   - sequence:
     - device_id: e0dc2e931d0b9d07d72cc8934734063a
