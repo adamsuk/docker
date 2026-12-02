@@ -11,6 +11,8 @@ services:
       - ./media:/media/frigate
       - /media/small_boi/docker/homeassistant/config/www/snapshots:/www_snapshots
       - /etc/localtime:/etc/localtime:ro
+    env_file:
+      - .env
     environment:
       - FRIGATE_RTSP_PASSWORD=
     labels:

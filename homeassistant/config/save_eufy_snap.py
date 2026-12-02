@@ -9,8 +9,6 @@ Usage: python3 save_eufy_snap.py <camera_name> <output_path>
 import sys, os, subprocess, urllib.request
 
 SERIALS = {
-    "doorbell": "T8223510243342AA",
-    "driveway": "T8B0051124294873",
     "garden": "T8134P2024410983",
 }
 PLACEHOLDER = 51868

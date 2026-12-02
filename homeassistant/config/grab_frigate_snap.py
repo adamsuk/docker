@@ -2,7 +2,7 @@
 """Grab Frigate snapshot fast. No hanging. Exits in < 5 seconds."""
 import sys, os, subprocess, urllib.request, json
 
-SERIALS = {"doorbell":"T8223510243342AA","driveway":"T8B0051124294873","garden":"T8134P2024410983"}
+SERIALS = {"garden":"T8134P2024410983"}
 PLACEHOLDER = 51868
 
 def log(m): print(m, file=sys.stderr, flush=True)

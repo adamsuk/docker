@@ -7,18 +7,16 @@ mqtt:
 
 go2rtc:
   streams:
-    T8B0051124294873:
-      - tcp://127.0.0.1:65535
-    T8223510243342AA:
-      - tcp://127.0.0.1:65535
     T8134P2024410983:
       - tcp://127.0.0.1:65535
-    driveway:
-      - rtsp://127.0.0.1:8554/T8B0051124294873
     garden:
       - rtsp://127.0.0.1:8554/T8134P2024410983
-    doorbell:
-      - rtsp://127.0.0.1:8554/T8223510243342AA
+    # Tapo C500 (wired) - "Driveway Camera" in HA
+    driveway_camera:
+      - rtsp://{FRIGATE_TAPO_USER}:{FRIGATE_TAPO_PASSWORD}@192.168.68.93:554/stream1
+      - ffmpeg:driveway_camera#audio=aac
+    driveway_camera_sub:
+      - rtsp://{FRIGATE_TAPO_USER}:{FRIGATE_TAPO_PASSWORD}@192.168.68.93:554/stream2
 
 detectors:
   cpu1:
@@ -61,44 +59,6 @@ snapshots:
     default: 30
 
 cameras:
-  driveway:
-    enabled: true
-    ffmpeg:
-      inputs:
-        - path: rtsp://127.0.0.1:8554/T8B0051124294873
-          input_args: preset-rtsp-restream
-          roles:
-            - detect
-    detect:
-      enabled: true
-      width: 1280
-      height: 720
-      fps: 3
-    snapshots:
-      enabled: true
-      bounding_box: true
-      retain:
-        default: 30
-
-  doorbell:
-    enabled: true
-    ffmpeg:
-      inputs:
-        - path: rtsp://127.0.0.1:8554/T8223510243342AA
-          input_args: preset-rtsp-restream
-          roles:
-            - detect
-    detect:
-      enabled: true
-      width: 1280
-      height: 720
-      fps: 3
-    snapshots:
-      enabled: true
-      bounding_box: true
-      retain:
-        default: 30
-
   garden:
     enabled: true
     ffmpeg:
@@ -115,6 +75,72 @@ cameras:
     snapshots:
       enabled: true
       bounding_box: true
+      retain:
+        default: 30
+
+  driveway_camera:
+    enabled: true
+    ffmpeg:
+      output_args:
+        record: preset-record-generic-audio-aac
+      inputs:
+        - path: rtsp://127.0.0.1:8554/driveway_camera
+          input_args: preset-rtsp-restream
+          roles:
+            - record
+        - path: rtsp://127.0.0.1:8554/driveway_camera_sub
+          input_args: preset-rtsp-restream
+          roles:
+            - detect
+    live:
+      streams:
+        Main: driveway_camera
+        Sub: driveway_camera_sub
+    detect:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 5
+    objects:
+      track:
+        - person
+        - car
+      filters:
+        car:
+          # Passing cars on the road have their box bottom above y=0.33.
+          # A car parked on the drive has its bumper at y>=0.37.
+          # A night crop of the parked car scores about 0.67, so 0.7 never opens an event.
+          mask: 0,0,1,0,1,0.36,0,0.36
+          min_score: 0.6
+          threshold: 0.62
+    motion:
+      mask:
+        # Tapo timestamp overlay (changes every second)
+        - 0,0,0.36,0,0.36,0.045,0,0.045
+    zones:
+      # Passage from the side gate to the street. The road is above this.
+      driveway:
+        coordinates: 0.286,0.379,1,0.385,1,1,0,1,0,0.794
+        inertia: 3
+        loitering_time: 0
+      # Where a parked car's wheels sit (box bottom-centre ~x0.44, y0.45).
+      parking_spot:
+        coordinates: 0.342,0.36,0.545,0.36,0.96,0.796,0.183,0.776
+        inertia: 3
+        objects: car
+        loitering_time: 0
+    review:
+      alerts:
+        required_zones:
+          - driveway
+      detections:
+        required_zones:
+          - driveway
+    snapshots:
+      enabled: true
+      bounding_box: true
+      required_zones:
+        - driveway
       retain:
         default: 30
 

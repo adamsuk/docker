@@ -1,44 +1,4 @@
 
-stream_doorbell:
-  alias: "📹 Start Doorbell Stream"
-  sequence:
-    - action: button.press
-      target:
-        entity_id: button.doorbell_start_p2p_stream
-    - delay:
-        seconds: 20
-    - action: notify.mobile_app_pixel_8
-      data:
-        title: "🎥 Doorbell Stream Active"
-        message: "View at http://192.168.68.250:5000"
-
-stop_doorbell:
-  alias: "⏹ Stop Doorbell Stream"
-  sequence:
-    - action: button.press
-      target:
-        entity_id: button.doorbell_stop_p2p_stream
-
-stream_driveway:
-  alias: "📹 Start Driveway Stream"
-  sequence:
-    - action: button.press
-      target:
-        entity_id: button.driveway_start_p2p_stream
-    - delay:
-        seconds: 20
-    - action: notify.mobile_app_pixel_8
-      data:
-        title: "🎥 Driveway Stream Active"
-        message: "View at http://192.168.68.250:5000"
-
-stop_driveway:
-  alias: "⏹ Stop Driveway Stream"
-  sequence:
-    - action: button.press
-      target:
-        entity_id: button.driveway_stop_p2p_stream
-
 stream_garden:
   alias: "📹 Start Garden Stream"
   sequence:
@@ -65,41 +25,11 @@ refresh_camera_dashboard:
   fields:
     camera:
       description: "Camera to refresh (blank = all)"
-      example: "doorbell"
+      example: "garden"
       required: false
       selector:
         text:
   sequence:
-    - variables:
-        should_refresh: "{{ camera == '' or camera == 'doorbell' }}"
-    - if:
-        - condition: template
-          value_template: "{{ camera == '' or camera == 'doorbell' }}"
-      then:
-        - action: eufy_security.force_sync
-          data: {}
-        - delay:
-            seconds: 3
-        - action: camera.snapshot
-          target:
-            entity_id: camera.doorbell
-          data:
-            filename: /config/www/snapshots/doorbell.jpg
-          continue_on_error: true
-    - if:
-        - condition: template
-          value_template: "{{ camera == '' or camera == 'driveway' }}"
-      then:
-        - action: eufy_security.force_sync
-          data: {}
-        - delay:
-            seconds: 3
-        - action: camera.snapshot
-          target:
-            entity_id: camera.driveway
-          data:
-            filename: /config/www/snapshots/driveway.jpg
-          continue_on_error: true
     - if:
         - condition: template
           value_template: "{{ camera == '' or camera == 'garden' }}"
