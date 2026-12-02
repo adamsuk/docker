@@ -13,4 +13,4 @@ services:
     #labels:
     #  - "com.centurylinklabs.watchtower.enable=true"
     extra_hosts:
-      - localhost:192.168.86.250
+      - localhost:192.168.68.250

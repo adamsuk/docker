@@ -53,7 +53,7 @@ def main():
             pass
 
     # Method 2: Frigate API
-    for url in [f"http://192.168.86.250:5000/api/{camera}/latest.jpg"]:
+    for url in [f"http://192.168.68.250:5000/api/{camera}/latest.jpg"]:
         try:
             with urllib.request.urlopen(url, timeout=10) as r:
                 data = r.read()

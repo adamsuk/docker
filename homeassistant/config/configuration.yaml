@@ -11,7 +11,7 @@ http:
   use_x_forwarded_for: true
   trusted_proxies:
     - 172.27.0.0/24
-    - 192.168.86.0/24
+    - 192.168.68.0/24
     - 127.0.0.1
     - ::1
     - 172.29.0.0/24
@@ -24,9 +24,9 @@ homeassistant:
       trusted_networks:
         - 127.0.0.1
         - ::1
-        - 192.168.86.0/24
+        - 192.168.68.0/24
   external_url: https://homeassistant.sradams.co.uk
-  internal_url: http://192.168.86.250:8123
+  internal_url: http://192.168.68.250:8123
 
 group: !include groups.yaml
 automation: !include automations.yaml

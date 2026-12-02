@@ -10,7 +10,7 @@ stream_doorbell:
     - action: notify.mobile_app_pixel_8
       data:
         title: "🎥 Doorbell Stream Active"
-        message: "View at http://192.168.86.250:5000"
+        message: "View at http://192.168.68.250:5000"
 
 stop_doorbell:
   alias: "⏹ Stop Doorbell Stream"
@@ -30,7 +30,7 @@ stream_driveway:
     - action: notify.mobile_app_pixel_8
       data:
         title: "🎥 Driveway Stream Active"
-        message: "View at http://192.168.86.250:5000"
+        message: "View at http://192.168.68.250:5000"
 
 stop_driveway:
   alias: "⏹ Stop Driveway Stream"
@@ -50,7 +50,7 @@ stream_garden:
     - action: notify.mobile_app_pixel_8
       data:
         title: "🎥 Garden Stream Active"
-        message: "View at http://192.168.86.250:5000"
+        message: "View at http://192.168.68.250:5000"
 
 stop_garden:
   alias: "⏹ Stop Garden Stream"
