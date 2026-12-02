@@ -18,29 +18,3 @@ stop_garden:
     - action: button.press
       target:
         entity_id: button.garden_stop_p2p_stream
-
-refresh_camera_dashboard:
-  alias: "🔄 Refresh All Camera Dashboard Images"
-  description: "Force syncs all Eufy cameras and takes fresh snapshots for the dashboard. Leave camera blank to refresh all."
-  fields:
-    camera:
-      description: "Camera to refresh (blank = all)"
-      example: "garden"
-      required: false
-      selector:
-        text:
-  sequence:
-    - if:
-        - condition: template
-          value_template: "{{ camera == '' or camera == 'garden' }}"
-      then:
-        - action: eufy_security.force_sync
-          data: {}
-        - delay:
-            seconds: 3
-        - action: camera.snapshot
-          target:
-            entity_id: camera.garden
-          data:
-            filename: /config/www/snapshots/garden.jpg
-          continue_on_error: true

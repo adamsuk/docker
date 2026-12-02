@@ -72,10 +72,6 @@ recorder:
       - sensor.time
       - sensor.time_utc
 
-shell_command:
-  save_eufy_garden: "python3 /config/save_eufy_snap.py garden /config/www/snapshots/garden.jpg"
-  grab_frigate_garden: "python3 /config/grab_frigate_snap.py garden /config/www/snapshots/frigate_garden.jpg"
-
 # Which car is parked on the drive (Frigate LPR sub_label in parking_spot zone)
 template:
   - trigger:
