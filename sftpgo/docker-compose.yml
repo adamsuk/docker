@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  sftpgo:
+    image: drakkan/sftpgo:v2.6-alpine
+    container_name: sftpgo
+    ports:
+      - "8080:8080"
+      - "2022:2022"  # SFTP (optional)
+    environment:
+      # Explicitly set absolute path for the SQLite database file
+      - SFTPGO_DATA_PROVIDER__DRIVER=sqlite
+      - SFTPGO_DATA_PROVIDER__NAME=/var/lib/sftpgo/sftpgo.db
+    volumes:
+      - ./sftpgo-data:/var/lib/sftpgo
+      - ./files:/srv/sftpgo/data/admin/files
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
