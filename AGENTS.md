@@ -10,6 +10,9 @@ Self-hosted home server running 35 Docker services on a single machine (hostname
 - **Storage**: Multiple drives mounted at `/media/small_boi`, `/media/big_boi`, `/media/full_boi`
 - **Backup**: Hourly rsync to `/backup` via `/home/server/scripts/sync-media-backup.sh` with flock locking
 
+## Other Hosts
+- **mypc** (192.168.68.95, GTX 1070): native GPU Ollama (`ollama/mypc/`) and the software-factory watcher (`software-factory/`).
+
 ## Common Patterns
 - Most images use LinuxServer.io (`lscr.io/linuxserver/`) for consistency
 - PUID/PGID: 1000/1000 (server user)
@@ -60,7 +63,9 @@ Self-hosted home server running 35 Docker services on a single machine (hostname
 | Service | Port | Notes |
 |---------|------|-------|
 | ollama | 7869 | LLM inference |
-| open-webui | 8089 | Chat UI for Ollama |
+| open-webui | 8089 | Chat UI for Ollama; also connected to mypc's Ollama |
+| ollama (mypc) | 11434 | Native GPU Ollama on host mypc, LAN only (`ollama/mypc/`) |
+| software-factory | - | Watcher on host mypc (`software-factory/`) |
 
 ### Infrastructure
 | Service | Port | Notes |

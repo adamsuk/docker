@@ -1,0 +1,14 @@
+# software-factory watcher on mypc (both lanes + dind sidecar + egress proxy).
+# The services are defined upstream in adamsuk/software-factory, cloned next
+# to this repo (~/Documents/repos/software-factory). Upstream reads
+# containers/watcher/.env; setup.sh symlinks that to ./.env here, so the one
+# untracked .env lives in this directory. See AGENTS.md.
+#
+#   ./setup.sh                          (once: symlink + checks)
+#   docker compose up -d --build        (from this directory)
+name: factory-watcher
+
+include:
+  - path: ../../software-factory/containers/watcher/compose.yaml
+    # Variables for ${...} interpolation (e.g. FACTORY_GH_APP_KEY_HOST_FILE).
+    env_file: ./.env

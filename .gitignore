@@ -32,3 +32,11 @@
 !swag/config/nginx/proxy-confs/homeassistant.subdomain.conf
 !homeassistant/config/scripts.yaml
 *.env
+
+# ===== mypc: native Ollama + software-factory watcher =====
+!ollama/mypc/override.conf
+!ollama/mypc/models.txt
+!ollama/mypc/*.sh
+!software-factory/.gitignore
+!software-factory/.env.example
+!software-factory/setup.sh
