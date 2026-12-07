@@ -24,13 +24,18 @@ echo "linked $link -> $here/.env"
 
 mkdir -p "$HOME/.factory-secrets" && chmod 0700 "$HOME/.factory-secrets"
 
+# Read values the way compose's env_file does (KEY=value, unquoted, spaces
+# allowed), not by sourcing: FACTORY_REPOS holds a space-separated list.
+envval() { sed -n "s/^$1=//p" "$here/.env" | tail -n1; }
+
 missing=()
-set -a; source "$here/.env"; set +a
 for v in FACTORY_GH_APP_ID FACTORY_GH_APP_INSTALLATION_ID FACTORY_GH_APP_KEY_HOST_FILE FACTORY_PROVIDER; do
-  [[ -n "${!v:-}" ]] || missing+=("$v")
+  [[ -n "$(envval "$v")" ]] || missing+=("$v")
 done
-[[ "${FACTORY_PROVIDER:-}" != claudecode || -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]] || missing+=(CLAUDE_CODE_OAUTH_TOKEN)
-[[ -z "${FACTORY_GH_APP_KEY_HOST_FILE:-}" || -f "$FACTORY_GH_APP_KEY_HOST_FILE" ]] || missing+=("key file $FACTORY_GH_APP_KEY_HOST_FILE")
+provider="$(envval FACTORY_PROVIDER)"
+key="$(envval FACTORY_GH_APP_KEY_HOST_FILE)"
+[[ "$provider" != claudecode || -n "$(envval CLAUDE_CODE_OAUTH_TOKEN)" ]] || missing+=(CLAUDE_CODE_OAUTH_TOKEN)
+[[ -z "$key" || -f "$key" ]] || missing+=("key file $key")
 
 if (( ${#missing[@]} )); then
   printf 'still to fill in: %s\n' "${missing[@]}"; exit 2
