@@ -1,0 +1,8 @@
+{
+  "max_build_runs_per_day": 6,
+  "max_build_runs_per_week": 30,
+  "max_runs_per_loop": 1,
+  "max_issues_in_flight": 2,
+  "max_coderabbit_requests_per_hour": 8,
+  "merge_protected_issues": []
+}

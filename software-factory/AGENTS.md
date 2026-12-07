@@ -28,6 +28,19 @@ docker compose stop             # pause
 Don't use `up -d --build` for now: three services build the same image tag in parallel and the last one fails with "image already exists" (adamsuk/software-factory#597). Building one service builds the shared image.
 Never `docker compose down -v`: it deletes the state volume and the ledger.
 
+### Budget
+Without a budget file the watcher's run caps are 0/0 and it does no agent work (logs: `skip grok: budget left=0`).
+- `factory-budget.example.json` (tracked) holds the starting values: 6 runs/day, 30/week, 1 per loop, 2 issues in flight, 8 CodeRabbit requests/hour, no merge-protected issues.
+- `factory-budget.json` (untracked) is the live copy. After editing it, install it into the shared state volume (read on the next cycle, no restart):
+```bash
+docker compose cp factory-budget.json watcher-main:/srv/factory/home/factory-budget.json
+docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/factory-budget.json
+```
+- With `claudecode`, each run uses the Claude subscription behind `CLAUDE_CODE_OAUTH_TOKEN`.
+
+### Known limitation
+`@coderabbitai` trigger comments (crresume) are posted without the App token because CodeRabbit ignores bots, and the compose setup has no personal `gh` login, so they fail (`comment failed … crresume failed`). Everything else posts as the bot.
+
 ## Dependencies
 - Docker + compose + buildx (`ollama/mypc/install-docker.sh`), enabled at boot; every service is `restart: unless-stopped`, so the factory comes back after a reboot.
 - GitHub App **software-factory-line[bot]**: the watcher writes only as the bot. Anything pushed to adamsuk/software-factory (commits, PRs, issues) goes out as that bot, never a personal account.

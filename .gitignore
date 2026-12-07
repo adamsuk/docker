@@ -41,3 +41,4 @@
 !software-factory/.env.example
 !software-factory/setup.sh
 !searxng/config/settings.yml
+!software-factory/factory-budget.example.json
