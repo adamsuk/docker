@@ -1,0 +1,32 @@
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/London
+      # Set SEARXNG_SECRET in searxng/.env (untracked): openssl rand -hex 32
+      - SEARXNG_SECRET=${SEARXNG_SECRET:?set SEARXNG_SECRET in .env}
+    volumes:
+      - ./config/settings.yml:/etc/searxng/settings.yml:ro
+    # No host port: only Open WebUI reaches it, over its network.
+    networks:
+      - openui
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+networks:
+  openui:
+    # Created by open-webui/docker-compose.yml (project "open-webui").
+    name: open-webui_openui-docker
+    external: true

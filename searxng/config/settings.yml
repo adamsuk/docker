@@ -1,0 +1,18 @@
+# SearXNG for Open WebUI's web search. Private: no host port, no limiter.
+# The secret comes from SEARXNG_SECRET (searxng/.env), not this file.
+use_default_settings: true
+
+general:
+  instance_name: "sradams search"
+
+server:
+  limiter: false
+  image_proxy: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  # Open WebUI queries the JSON API.
+  formats:
+    - html
+    - json

@@ -61,6 +61,7 @@ Self-hosted home server running 35 Docker services on a single machine (hostname
 |---------|------|-------|
 | ollama | 7869 | LLM inference |
 | open-webui | 8089 | Chat UI for Ollama |
+| searxng | - | Web search for Open WebUI (its network only) |
 
 ### Infrastructure
 | Service | Port | Notes |

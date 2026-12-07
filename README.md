@@ -9,7 +9,7 @@ A comprehensive self-hosted home server running **35+ Docker services** for home
 | 🏠 Home Automation | 7 | Home Assistant, ESPHome, Matter, MQTT |
 | 🎬 Media | 8 | Plex, Sonarr, Kavita, Calibre |
 | 💼 Productivity | 4 | Nextcloud, Obsidian, VS Code, Webtop |
-| 🤖 AI/LLM | 2 | Ollama, Open WebUI |
+| 🤖 AI/LLM | 3 | Ollama, Open WebUI, SearXNG |
 | 🔧 Infrastructure | 14 | SWAG, Cloudflared, Portainer, Watchtower |
 
 **Total: 35 services** running on a single Linux host with multiple storage drives.
@@ -114,6 +114,7 @@ A comprehensive self-hosted home server running **35+ Docker services** for home
 ### AI/LLM
 - **Ollama** (port 7869): Local LLM inference
 - **Open WebUI** (port 8089): Chat interface for Ollama
+- **SearXNG** (no port): private web search for Open WebUI
 
 ### Infrastructure
 - **SWAG** (port 443/80): Reverse proxy with Let's Encrypt
