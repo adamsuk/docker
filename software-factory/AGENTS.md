@@ -37,6 +37,7 @@ docker compose cp factory-budget.json watcher-main:/srv/factory/home/factory-bud
 docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/factory-budget.json
 ```
 - With `claudecode`, each run uses the Claude subscription behind `CLAUDE_CODE_OAUTH_TOKEN`.
+- `focus_issues` (optional, e.g. `["adamsuk/software-factory#598"]`) limits triage, builds and PR work to those issues and the PRs that close them; everything else waits. It is the only way to steer the watcher until adamsuk/software-factory#598 (honour `priority: next` / `P0`-`P3`) lands. Remove the key once the focused issues are merged.
 
 ### Known limitation
 `@coderabbitai` trigger comments (crresume) are posted without the App token because CodeRabbit ignores bots, and the compose setup has no personal `gh` login, so they fail (`comment failed … crresume failed`). Everything else posts as the bot.
