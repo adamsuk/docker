@@ -21,3 +21,4 @@ Chat interface for Ollama LLMs. Web-based UI for interacting with local AI model
 - Can connect to multiple Ollama instances. Connections (Admin UI → Settings → Connections) include mypc's GPU Ollama at `http://192.168.68.95:11434` (see `ollama/AGENTS.md`)
 - Auth can be enabled/disabled via environment
 - Web search: SearXNG on mypc (`searxng/`) at `http://192.168.68.95:8890/search?q=<query>`, set in Admin → Settings → Web Search. The mypc Ollama chat models (gemma4:e4b, qwen3:8b, llama3.1:8b, deepseek-r1:8b, qwen2.5-coder:7b/1.5b) have model entries with Web Search as a default feature, so new chats with them search automatically (Admin → Settings → Models; stored in the DB, not here)
+- Arena Model (Admin → Settings → Evaluations) is turned off: it routed chats to a random model and bypassed per-model defaults
