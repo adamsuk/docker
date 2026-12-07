@@ -11,7 +11,7 @@ Self-hosted home server running 35 Docker services on a single machine (hostname
 - **Backup**: Hourly rsync to `/backup` via `/home/server/scripts/sync-media-backup.sh` with flock locking
 
 ## Other Hosts
-- **mypc** (192.168.68.95, GTX 1070): native GPU Ollama (`ollama/mypc/`) and the software-factory watcher (`software-factory/`).
+- **mypc** (192.168.68.95, GTX 1070): native GPU Ollama (`ollama/mypc/`) the software-factory watcher (`software-factory/`), and SearXNG web search for Open WebUI (`searxng/`).
 
 ## Common Patterns
 - Most images use LinuxServer.io (`lscr.io/linuxserver/`) for consistency
@@ -66,6 +66,7 @@ Self-hosted home server running 35 Docker services on a single machine (hostname
 | open-webui | 8089 | Chat UI for Ollama; also connected to mypc's Ollama |
 | ollama (mypc) | 11434 | Native GPU Ollama on host mypc, LAN only (`ollama/mypc/`) |
 | software-factory | - | Watcher on host mypc (`software-factory/`) |
+| searxng (mypc) | 8890 | Web search for server's Open WebUI, host mypc, LAN only (`searxng/`) |
 
 ### Infrastructure
 | Service | Port | Notes |

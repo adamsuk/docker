@@ -40,3 +40,4 @@
 !software-factory/.gitignore
 !software-factory/.env.example
 !software-factory/setup.sh
+!searxng/config/settings.yml

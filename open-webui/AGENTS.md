@@ -20,3 +20,4 @@ Chat interface for Ollama LLMs. Web-based UI for interacting with local AI model
 - Uses `openui-docker` network
 - Can connect to multiple Ollama instances. Connections (Admin UI → Settings → Connections) include mypc's GPU Ollama at `http://192.168.68.95:11434` (see `ollama/AGENTS.md`)
 - Auth can be enabled/disabled via environment
+- Web search: SearXNG on mypc (`searxng/`) at `http://192.168.68.95:8890/search?q=<query>`, set in Admin → Settings → Web Search
