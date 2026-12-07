@@ -21,9 +21,11 @@ Runs the [adamsuk/software-factory](https://github.com/adamsuk/software-factory)
 ## Usage
 ```bash
 ./setup.sh                      # once, and after editing .env
-docker compose up -d --build    # start / rebuild after `git pull` in software-factory
+docker compose build dind-setup # rebuild after `git pull` in software-factory
+docker compose up -d            # start / apply .env changes
 docker compose stop             # pause
 ```
+Don't use `up -d --build` for now: three services build the same image tag in parallel and the last one fails with "image already exists" (adamsuk/software-factory#597). Building one service builds the shared image.
 Never `docker compose down -v`: it deletes the state volume and the ledger.
 
 ## Dependencies
