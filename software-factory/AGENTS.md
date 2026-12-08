@@ -50,10 +50,19 @@ docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/fa
 
 ## Provider
 - **Now:** `FACTORY_PROVIDER=claudecode` (station image ships Claude Code; needs `CLAUDE_CODE_OAUTH_TOKEN`).
-- **Planned:** `opencode` → local Ollama (`ollama/qwen3:8b`). Blocked on a factory ticket that adds the opencode CLI to the station image, forwards `OPENCODE_CONFIG_CONTENT`, and lets extra egress-allowlist entries (this host's IP) be set from env. Once merged, set in `.env`:
-  - `FACTORY_PROVIDER=opencode`, `FACTORY_MODEL=ollama/qwen3:8b`
-  - `OPENCODE_CONFIG_CONTENT` with an `ollama` provider (`@ai-sdk/openai-compatible`, baseURL `http://192.168.68.95:11434/v1`)
-  - the allowlist entry `^192\.168\.68\.95$`
+- **Planned:** everything on `opencode` → this host's Ollama, no Claude. Waits on two factory tickets:
+  - adamsuk/software-factory#596: opencode CLI in the station image, `OPENCODE_CONFIG_CONTENT` pass-through, extra egress-allowlist entries from env (`FACTORY_EGRESS_ALLOW_EXTRA`).
+  - adamsuk/software-factory#617: per-kind models (`FACTORY_MODEL_<KIND>`) and one agent run at a time across both lanes (`FACTORY_SINGLE_AGENT_RUN=1`).
+- Model per job (decided 2026-12-08). Only tool-calling models work with opencode; tested on this host: qwen3:8b, gemma4:e4b and llama3.1:8b can, qwen2.5-coder, deepseek-r1 and qwen2.5-coder:1.5b can't.
+
+  | Jobs | Model |
+  |---|---|
+  | build, fix, conflict, foreman (writes code) | `ollama/qwen3:8b` |
+  | triage, plan, review (reads and judges) | `ollama/gemma4:e4b` |
+
+- One run at a time: the GPU holds one model (`OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`), so `FACTORY_SINGLE_AGENT_RUN=1` keeps the two lanes from competing. Switching models costs a few seconds per run.
+- Context: Ollama runs at 20k (`ollama/mypc/override.conf`), which fits qwen3:8b fully in 8 GB of VRAM.
+- To switch once both tickets merge: uncomment the "Local models" block in `.env`, `git pull` in software-factory, then `docker compose build dind-setup && docker compose up -d`. Expect weaker reviews and more escalations than with Claude.
 
 ## Important Notes
 - Working hours: `FACTORY_WATCH_HOURS=00-24` (whenever mypc is on).
