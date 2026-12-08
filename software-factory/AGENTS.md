@@ -37,6 +37,8 @@ docker compose cp factory-budget.json watcher-main:/srv/factory/home/factory-bud
 docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/factory-budget.json
 ```
 - With `claudecode`, each run uses the Claude subscription behind `CLAUDE_CODE_OAUTH_TOKEN`.
+- Bursts: to spend spare tokens, copy a higher-cap budget into the volume (same two commands), then put the normal one back with `./restore-budget.sh`, which installs `factory-budget.json`. To end a burst on a schedule, without depending on a shell staying open: `systemd-run --user --on-calendar='YYYY-MM-DD HH:MM UTC' --timer-property=Persistent=true "$PWD/restore-budget.sh"`. The timer is lost on reboot, and only runs while you're logged in (no lingering). Setting `"period_start": "YYYY-MM-DD"` in the normal budget restarts the weekly count from that day, so the burst's runs don't stall the rest of the week.
+- The build lane runs one build per cycle (hard-coded) until adamsuk/software-factory#614 adds `max_builds_per_cycle`.
 - Steering: the watcher picks up `priority: next` issues first, then `priority: P0`-`P3`, then oldest first (adamsuk/software-factory#598). Labels only reorder the queue; they never make an issue eligible.
 - `focus_issues` (optional, e.g. `["adamsuk/software-factory#598"]`) is the hard override: it limits triage, builds and PR work to those issues and the PRs that close them; everything else waits. Remove the key once the focused issues are merged.
 

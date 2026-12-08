@@ -40,5 +40,6 @@
 !software-factory/.gitignore
 !software-factory/.env.example
 !software-factory/setup.sh
+!software-factory/restore-budget.sh
 !searxng/config/settings.yml
 !software-factory/factory-budget.example.json
