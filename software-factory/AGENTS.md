@@ -48,23 +48,25 @@ docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/fa
 ## Dependencies
 - Docker + compose + buildx (`ollama/mypc/install-docker.sh`), enabled at boot; every service is `restart: unless-stopped`, so the factory comes back after a reboot.
 - GitHub App **software-factory-line[bot]**: the watcher writes only as the bot. Anything pushed to adamsuk/software-factory (commits, PRs, issues) goes out as that bot, never a personal account.
-- Ollama on this host (`ollama/mypc/`) once the provider is switched to opencode.
+- Ollama on this host (`ollama/mypc/`): every agent run uses it.
 
 ## Provider
-- **Now:** `FACTORY_PROVIDER=claudecode` (station image ships Claude Code; needs `CLAUDE_CODE_OAUTH_TOKEN`).
-- **Planned:** everything on `opencode` → this host's Ollama, no Claude. Waits on two factory tickets:
-  - adamsuk/software-factory#596: opencode CLI in the station image, `OPENCODE_CONFIG_CONTENT` pass-through, extra egress-allowlist entries from env (`FACTORY_EGRESS_ALLOW_EXTRA`).
-  - adamsuk/software-factory#617: per-kind models (`FACTORY_MODEL_<KIND>`) and one agent run at a time across both lanes (`FACTORY_SINGLE_AGENT_RUN=1`).
-- Model per job (decided 2026-12-08). Only tool-calling models work with opencode; tested on this host: qwen3:8b, gemma4:e4b and llama3.1:8b can, qwen2.5-coder, deepseek-r1 and qwen2.5-coder:1.5b can't.
+- **Now (since 2026-12-09):** `FACTORY_PROVIDER=opencode` against this host's Ollama, `gemma4:e4b` for every job. Needed adamsuk/software-factory#596, #617 and #628 (all merged).
+- Why one model: on the GTX 1070 a model reload takes 25-110 s from the SATA SSD, and only one fits (`OLLAMA_MAX_LOADED_MODELS=1`). Measured 2026-12-09, all 100% on the GPU at 20k context:
 
-  | Jobs | Model |
-  |---|---|
-  | build, fix, conflict, foreman (writes code) | `ollama/qwen3:8b` |
-  | triage, plan, review (reads and judges) | `ollama/gemma4:e4b` |
+  | Model | Generation | Prompt | Tool calls via opencode |
+  |---|---|---|---|
+  | `gemma4:e4b` | 62 tok/s | 1288 tok/s | yes |
+  | `qwen3:8b` | 30 tok/s | 467 tok/s | yes |
+  | `llama3.1:8b` | 32 tok/s | 491 tok/s | yes (native API test) |
+  | `qwen2.5-coder:7b` | 34 tok/s | 558 tok/s | no: writes calls as text |
+  | `deepseek-r1:8b` | - | - | no |
 
-- One run at a time: the GPU holds one model (`OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`), so `FACTORY_SINGLE_AGENT_RUN=1` keeps the two lanes from competing. Switching models costs a few seconds per run.
-- Context: Ollama runs at 20k (`ollama/mypc/override.conf`), which fits qwen3:8b fully in 8 GB of VRAM.
-- To switch once both tickets merge: uncomment the "Local models" block in `.env`, `git pull` in software-factory, then `docker compose build dind-setup && docker compose up -d`. Expect weaker reviews and more escalations than with Claude.
+- Leave thinking on: `reasoningEffort: "none"` in the opencode model options stops gemma4 making tool calls (qwen3 copes either way).
+- `qwen3:8b` is the stronger coder if gemma4's builds are too weak: set `FACTORY_MODEL_BUILD` (and `_FIX`) to `ollama/qwen3:8b`, at the cost of a reload whenever the job type changes.
+- One run at a time: `FACTORY_SINGLE_AGENT_RUN=1` keeps the two lanes from competing for the GPU. `OLLAMA_KEEP_ALIVE=30m` (`ollama/mypc/override.conf`) keeps the model loaded between runs.
+- Each station run starts opencode in a fresh container, which fetches its `@ai-sdk/openai-compatible` provider from npm (about a minute), so `registry.npmjs.org` must be on the egress allowlist. It is not in the upstream list, so `.env` adds it with the Ollama host in `FACTORY_EGRESS_ALLOW_EXTRA`, which `dind-setup` applies on every start.
+- Fallback to Claude: `FACTORY_PROVIDER=claudecode`, `FACTORY_MODEL=` (empty), then `docker compose up -d`. The Claude token stays in `.env` for that.
 
 ## Important Notes
 - Working hours: `FACTORY_WATCH_HOURS=00-24` (whenever mypc is on).
