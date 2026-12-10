@@ -51,7 +51,14 @@ docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/fa
 - Ollama on this host (`ollama/mypc/`): every agent run uses it.
 
 ## Provider
-- **Now (since 2026-12-09):** `FACTORY_PROVIDER=opencode` against this host's Ollama, `gemma4:e4b` for every job. Needed adamsuk/software-factory#596, #617 and #628 (all merged).
+- **Now:** `FACTORY_PROVIDER=claudecode` (needs `CLAUDE_CODE_OAUTH_TOKEN`), both lanes in parallel (`FACTORY_SINGLE_AGENT_RUN=0`).
+- **Local models (parked 2026-12-10):** opencode + this host's Ollama works end to end (adapter, proxy, `OPENCODE_CONFIG_CONTENT`, adamsuk/software-factory#596, #617, #628), but the models on the GTX 1070 were not good enough for real factory jobs. On 2026-12-09 gemma4:e4b and qwen3:8b each failed the CHANGELOG conflicts on #625/#626 (tool calls written as text, or summarising instead of editing).
+- What a local eval harness found (real adapter in the real station image, CHANGELOG-conflict and docs tasks):
+  - The station image has no ripgrep, so opencode's `grep`/`glob` always fail (adamsuk/software-factory#632).
+  - Passing the prompt inline instead of as an attached file, plus "find it, read ~40 lines, make small exact edits" guidance, is what got models editing at all.
+  - With both, gemma4:e4b solved the conflict exactly in 4 of 8 runs (about a minute each); the failures wrote the first tool call as text. On the docs task it made on-topic edits but rewrote surrounding text: 0 of 8 clean.
+  - No help: Ollama's native API instead of `/v1`, temperature 0.2, retrying a run with no tool call. Thinking must stay on for gemma4.
+- Next to try, if revisited: a ~14B model (`qwen3:14b`) with partial CPU offload, after #632 and an inline-prompt adapter change.
 - Why one model: on the GTX 1070 a model reload takes 25-110 s from the SATA SSD, and only one fits (`OLLAMA_MAX_LOADED_MODELS=1`). Measured 2026-12-09, all 100% on the GPU at 20k context:
 
   | Model | Generation | Prompt | Tool calls via opencode |
