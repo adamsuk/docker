@@ -32,4 +32,5 @@ Local LLM inference server. Runs large language models locally for AI tasks.
 - `mypc/models.txt` — models to keep pulled.
 - `mypc/install.sh` — `sudo ./install.sh`: install/upgrade Ollama, apply override, firewall, pull models. Idempotent; re-run after editing either file (`SKIP_UPGRADE=1` keeps the version).
 - `mypc/install-docker.sh` — Docker engine + compose + buildx for this host (used by `software-factory/`).
+- `mypc/no-sleep.sh` — `sudo ./no-sleep.sh`: masks the systemd sleep targets so mypc never suspends (a suspend freezes Ollama and the factory). `--undo` allows sleep again.
 - Consumers: Open WebUI on `server` (extra Ollama connection), the software-factory watcher (planned, via opencode), opencode on other machines.

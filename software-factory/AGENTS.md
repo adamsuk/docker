@@ -47,6 +47,7 @@ docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/fa
 
 ## Dependencies
 - Docker + compose + buildx (`ollama/mypc/install-docker.sh`), enabled at boot; every service is `restart: unless-stopped`, so the factory comes back after a reboot.
+- Sleep is blocked (`ollama/mypc/no-sleep.sh`): a suspend freezes the watchers mid-cycle (seen 2026-12-10, 12:02–13:40).
 - GitHub App **software-factory-line[bot]**: the watcher writes only as the bot. Anything pushed to adamsuk/software-factory (commits, PRs, issues) goes out as that bot, never a personal account.
 - Ollama on this host (`ollama/mypc/`): every agent run uses it.
 
