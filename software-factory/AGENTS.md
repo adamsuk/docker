@@ -78,3 +78,9 @@ docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/fa
 ## Important Notes
 - Working hours: `FACTORY_WATCH_HOURS=00-24` (whenever mypc is on).
 - Stations reach the internet only through the egress proxy allowlist (upstream `containers/egress-proxy/allowlist.txt`).
+
+## Dashboard
+- `dashboard` service in `docker-compose.yml`: the read-only factory dashboard at http://127.0.0.1:8787 (mypc only), `restart: unless-stopped` like the watchers, so it comes back at boot.
+- Its code is not on main yet (adamsuk/software-factory PR #511). It runs from a git worktree pinned at 04c6973: `git -C ~/Documents/repos/software-factory worktree add --detach ../software-factory-dashboard 04c6973`. After #511 merges, mount `../../software-factory/dashboard` instead and remove the worktree.
+- Reuses the watcher image. `dashboard/run.sh` mints a software-factory-line[bot] token with `scripts/gh-app-token.sh`, keeps it on a tmpfs (exec, for the `gh` shim) and refreshes it every 45 minutes. It gets only the variables it needs, not the whole `.env`, and mounts the factory volumes read-only.
+- Restart after a code change: `docker compose up -d dashboard`. Logs: `docker compose logs -f dashboard`.
