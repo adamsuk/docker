@@ -1,0 +1,56 @@
+# software-factory watcher on mypc (both lanes + dind sidecar + egress proxy).
+# The services are defined upstream in adamsuk/software-factory, cloned next
+# to this repo (~/Documents/repos/software-factory). Upstream reads
+# containers/watcher/.env; setup.sh symlinks that to ./.env here, so the one
+# untracked .env lives in this directory. See AGENTS.md.
+#
+#   ./setup.sh                          (once: symlink + checks)
+#   docker compose up -d --build        (from this directory)
+name: factory-watcher
+
+include:
+  - path: ../../software-factory/containers/watcher/compose.yaml
+    # Variables for ${...} interpolation (e.g. FACTORY_GH_APP_KEY_HOST_FILE).
+    env_file: ./.env
+
+# Read-only factory dashboard (adamsuk/software-factory PR #511, not on main
+# yet). Its code is a git worktree pinned next to the clone:
+#   git -C ../../software-factory worktree add --detach ../software-factory-dashboard 04c6973
+# Once #511 merges, point the dashboard mount at ../../software-factory/dashboard
+# and drop the worktree. Reuses the watcher image (python3, gh, openssl, curl,
+# scripts/gh-app-token.sh); see dashboard/run.sh for the token handling.
+# Gets only the variables it needs, not the whole .env (no provider tokens).
+# http://127.0.0.1:8787 on mypc only; restarts with the rest at boot.
+services:
+  dashboard:
+    image: localhost/factory-watcher:1
+    restart: unless-stopped
+    entrypoint: ["bash", "/opt/dashboard-run.sh"]
+    environment:
+      FACTORY_REPOS: ${FACTORY_REPOS}
+      FACTORY_HOME_REPO: ${FACTORY_HOME_REPO}
+      FACTORY_APPROVER_LOGIN: ${FACTORY_APPROVER_LOGIN}
+      FACTORY_GH_APP_ID: ${FACTORY_GH_APP_ID}
+      FACTORY_GH_APP_INSTALLATION_ID: ${FACTORY_GH_APP_INSTALLATION_ID}
+      FACTORY_GH_APP_KEY_FILE: /run/secrets/gh-app-key.pem
+      FACTORY_HOME: /srv/factory/home
+      FACTORY_WORKSPACE: /srv/factory/work/clones
+      GH_PROMPT_DISABLED: "1"
+      GH_NO_UPDATE_NOTIFIER: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./dashboard/run.sh:/opt/dashboard-run.sh:ro
+      - ../../software-factory-dashboard/dashboard:/app/dashboard:ro
+      - factory-home:/srv/factory/home:ro
+      - factory-work:/srv/factory/work:ro
+      - type: bind
+        source: ${FACTORY_GH_APP_KEY_HOST_FILE}
+        target: /run/secrets/gh-app-key.pem
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /run/dashboard:uid=1000,gid=1000,mode=0700,exec
+    ports:
+      - "127.0.0.1:8787:8787"
