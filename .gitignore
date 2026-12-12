@@ -41,6 +41,7 @@
 !software-factory/.env.example
 !software-factory/setup.sh
 !software-factory/restore-budget.sh
+!software-factory/build-lane.override.yml
 !software-factory/dashboard/
 !software-factory/dashboard/run.sh
 !searxng/config/settings.yml

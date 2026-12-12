@@ -57,6 +57,7 @@ docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/fa
   `FACTORY_GROK_BIN=/srv/factory/work/grok/grok`, `FACTORY_GROK_AUTH_FILE=/srv/factory/work/grok/auth.json`.
   Copy (or refresh after `grok login` / a grok upgrade), owner 1000, auth 0600:
   `c=factory-watcher-watcher-main-1; docker exec $c mkdir -p /srv/factory/work/grok; docker cp -L ~/.grok/bin/grok $c:/srv/factory/work/grok/grok; docker cp ~/.grok/auth.json $c:/srv/factory/work/grok/auth.json; docker exec -u 0 $c sh -c 'chown -R 1000:1000 /srv/factory/work/grok; chmod 700 /srv/factory/work/grok; chmod 600 /srv/factory/work/grok/auth.json'`
+  Builds stay on Claude Code: `build-lane.override.yml` (loaded by `COMPOSE_FILE` in `.env`) sets the build lane's provider, because the builder container doesn't take the grok login yet (exit 127, `env: 'grok'`).
   The login is a long-lived account credential the model can read inside the station (egress is proxy-limited); an `XAI_API_KEY` in `.env` takes precedence and is safer.
 - **Local models (parked 2026-12-10):** opencode + this host's Ollama works end to end (adapter, proxy, `OPENCODE_CONFIG_CONTENT`, adamsuk/software-factory#596, #617, #628), but the models on the GTX 1070 were not good enough for real factory jobs. On 2026-12-09 gemma4:e4b and qwen3:8b each failed the CHANGELOG conflicts on #625/#626 (tool calls written as text, or summarising instead of editing).
 - What a local eval harness found (real adapter in the real station image, CHANGELOG-conflict and docs tasks):
