@@ -112,7 +112,7 @@ Local workarounds in `stopgaps/`, added 2026-12-13:
   so each cycle mints a fresh 60-min token. Remove with `systemctl --user disable --now factory-token-cache-clear.timer`.
 - **Merge conflicts on sensitive PRs** (#684): `stopgaps/merge-main.sh owner/repo PR` (run with the bot `GH_TOKEN`
   exported, as in "Minting the bot token") merges the base branch into a factory PR as software-factory-line[bot].
-  CHANGELOG.md conflicts are resolved by `clinsert.py`, which adds the branch's new section/lines to main's file;
+  CHANGELOG.md conflicts are resolved by `clinsert.py` (adds the branch's new section/lines to main's file) then `fixtop.py` (re-dates that section to today so the file stays newest first and inside the changelog check's date window; `fix-changelog-date.sh owner/repo PR` does just this on an already-merged PR);
   any other conflict aborts. `NOPUSH=1` to check first. The new head gets a fresh independent review.
 - **Failed reviews recorded as ESCALATE** (#685): when a review output is a usage-limit message, move its
   `ireview*-<repo>_<N>-<sha>*` files out of `/srv/factory/home/factory-watch/state` (inside the watcher) so it re-runs.
