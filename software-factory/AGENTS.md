@@ -52,8 +52,8 @@ docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/fa
 - Ollama on this host (`ollama/mypc/`): every agent run uses it.
 
 ## Provider
-- **Now:** `FACTORY_PROVIDER=grok`, on the SuperGrok subscription login (no `XAI_API_KEY`), both lanes in parallel (`FACTORY_SINGLE_AGENT_RUN=0`). Switch back with `FACTORY_PROVIDER=claudecode` (needs `CLAUDE_CODE_OAUTH_TOKEN`) and `docker compose up -d watcher-main watcher-build`.
-- Grok setup: station bind mounts are resolved by the dind daemon, so the host's grok binary and login are copied into the shared `factory-work` volume, and `.env` points at those copies:
+- **Now:** `FACTORY_PROVIDER=claudecode` (needs `CLAUDE_CODE_OAUTH_TOKEN`), both lanes in parallel (`FACTORY_SINGLE_AGENT_RUN=0`). Grok was used 2026-12-12 and parked on 2026-12-13; to use it again, follow the grok notes below and uncomment the grok lines and `COMPOSE_FILE` in `.env`.
+- Grok (parked) setup: station bind mounts are resolved by the dind daemon, so the host's grok binary and login are copied into the shared `factory-work` volume, and `.env` points at those copies:
   `FACTORY_GROK_BIN=/srv/factory/work/grok/grok`, `FACTORY_GROK_AUTH_FILE=/srv/factory/work/grok/auth.json`.
   Copy (or refresh after `grok login` / a grok upgrade), owner 1000, auth 0600:
   `c=factory-watcher-watcher-main-1; docker exec $c mkdir -p /srv/factory/work/grok; docker cp -L ~/.grok/bin/grok $c:/srv/factory/work/grok/grok; docker cp ~/.grok/auth.json $c:/srv/factory/work/grok/auth.json; docker exec -u 0 $c sh -c 'chown -R 1000:1000 /srv/factory/work/grok; chmod 700 /srv/factory/work/grok; chmod 600 /srv/factory/work/grok/auth.json'`
