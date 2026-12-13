@@ -1,0 +1,11 @@
+[Unit]
+Description=Auto-approve and merge green, independently-reviewed factory PRs (as adamsuk)
+After=network-online.target
+
+[Service]
+ExecStart=/home/mypc/Documents/repos/docker/software-factory/auto-merge/auto-merge.sh
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=default.target

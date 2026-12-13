@@ -90,3 +90,17 @@ docker compose exec -u 0 watcher-main chown factory:factory /srv/factory/home/fa
 - Its code is not on main yet (adamsuk/software-factory PR #511). It runs from a git worktree pinned at 04c6973: `git -C ~/Documents/repos/software-factory worktree add --detach ../software-factory-dashboard 04c6973`. After #511 merges, mount `../../software-factory/dashboard` instead and remove the worktree.
 - Reuses the watcher image. `dashboard/run.sh` mints a software-factory-line[bot] token with `scripts/gh-app-token.sh`, keeps it on a tmpfs (exec, for the `gh` shim) and refreshes it every 45 minutes. It gets only the variables it needs, not the whole `.env`, and mounts the factory volumes read-only.
 - Restart after a code change: `docker compose up -d dashboard`. Logs: `docker compose logs -f dashboard`.
+
+## Auto-merge
+Standing approval from adamsuk (2026-12-13, no end date): `auto-merge/auto-merge.sh` runs as the
+systemd **user** service `factory-auto-merge` (linked from this directory, starts at login, because the
+`gh` login lives in the desktop keyring). Every 5 min it approves and squash-merges, as adamsuk, factory
+PRs whose current head sha has **all** of:
+- every check run completed success/skipped/neutral (at least one);
+- the bot's latest `factory:independent-review` comment for that sha saying PASS (a later ESCALATE/FIX blocks);
+- no unresolved review threads, no CHANGES_REQUESTED review, no `factory:blocked` label, not a draft.
+
+BEHIND branches are updated as the bot. Merges at most one PR per repo per pass. Dependabot PRs are never touched.
+- Logs: `journalctl --user -u factory-auto-merge -f`
+- Dry run: `DRY_RUN=1 ONCE=1 software-factory/auto-merge/auto-merge.sh`
+- Stop: `systemctl --user disable --now factory-auto-merge`

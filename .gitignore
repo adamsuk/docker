@@ -44,5 +44,7 @@
 !software-factory/build-lane.override.yml
 !software-factory/dashboard/
 !software-factory/dashboard/run.sh
+!software-factory/auto-merge/auto-merge.sh
+!software-factory/auto-merge/factory-auto-merge.service
 !searxng/config/settings.yml
 !software-factory/factory-budget.example.json
