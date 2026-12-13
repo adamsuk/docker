@@ -110,11 +110,14 @@ Local workarounds in `stopgaps/`, added 2026-12-13:
 - **Bot token expiring mid-cycle** (adamsuk/software-factory#687): the user timer `factory-token-cache-clear.timer`
   (linked from `stopgaps/`) deletes the main and build watchers' cached installation token when it's over 2 min old,
   so each cycle mints a fresh 60-min token. Remove with `systemctl --user disable --now factory-token-cache-clear.timer`.
-- **Merge conflicts on sensitive PRs** (#684): `stopgaps/merge-main.sh owner/repo PR` (run with the bot `GH_TOKEN`
+- **Merge conflicts on sensitive PRs** (#705, #706; parent #684): `stopgaps/merge-main.sh owner/repo PR` (run with the bot `GH_TOKEN`
   exported, as in "Minting the bot token") merges the base branch into a factory PR as software-factory-line[bot].
   CHANGELOG.md conflicts are resolved by `clinsert.py` (adds the branch's new section/lines to main's file) then `fixtop.py` (re-dates that section to today so the file stays newest first and inside the changelog check's date window; `fix-changelog-date.sh owner/repo PR` does just this on an already-merged PR);
   any other conflict aborts. `NOPUSH=1` to check first. The new head gets a fresh independent review.
-- **Failed reviews recorded as ESCALATE** (#685): when a review output is a usage-limit message, move its
+- **Failed reviews recorded as ESCALATE** (#702–#704; parent #685): when a review output is a usage-limit message, move its
   `ireview*-<repo>_<N>-<sha>*` files out of `/srv/factory/home/factory-watch/state` (inside the watcher) so it re-runs.
+- **In-flight cap** (no ticket; local budget): `max_issues_in_flight` in `/srv/factory/home/factory-budget.json` raised
+  30 → 45 on 2026-12-13 because 28 PRs sat in review and builds stopped. Backup: `factory-budget.json.bak-20261213`.
+  Put it back to 30 once the review queue drains.
 - **Usage-limit build failures marked blocked** (#690), **cross-repo issues not closed** (#691), **Dependabot pin
   tests** (#692): fixed by hand on 2026-12-13 (requeue as the bot / close as the bot / bump the pin on the PR branch).
