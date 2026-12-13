@@ -46,5 +46,9 @@
 !software-factory/dashboard/run.sh
 !software-factory/auto-merge/auto-merge.sh
 !software-factory/auto-merge/factory-auto-merge.service
+!software-factory/stopgaps/*.sh
+!software-factory/stopgaps/*.py
+!software-factory/stopgaps/*.service
+!software-factory/stopgaps/*.timer
 !searxng/config/settings.yml
 !software-factory/factory-budget.example.json

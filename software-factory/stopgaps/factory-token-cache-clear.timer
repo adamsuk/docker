@@ -1,0 +1,8 @@
+[Unit]
+Description=Every minute: stopgap for software-factory#687
+
+[Timer]
+OnCalendar=*:*:00
+
+[Install]
+WantedBy=timers.target

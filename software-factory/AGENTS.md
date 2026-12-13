@@ -104,3 +104,17 @@ BEHIND branches are updated as the bot. Merges at most one PR per repo per pass.
 - Logs: `journalctl --user -u factory-auto-merge -f`
 - Dry run: `DRY_RUN=1 ONCE=1 software-factory/auto-merge/auto-merge.sh`
 - Stop: `systemctl --user disable --now factory-auto-merge`
+
+## Stopgaps (remove each when its ticket merges and the watcher image is rebuilt)
+Local workarounds in `stopgaps/`, added 2026-12-13:
+- **Bot token expiring mid-cycle** (adamsuk/software-factory#687): the user timer `factory-token-cache-clear.timer`
+  (linked from `stopgaps/`) deletes the main and build watchers' cached installation token when it's over 2 min old,
+  so each cycle mints a fresh 60-min token. Remove with `systemctl --user disable --now factory-token-cache-clear.timer`.
+- **Merge conflicts on sensitive PRs** (#684): `stopgaps/merge-main.sh owner/repo PR` (run with the bot `GH_TOKEN`
+  exported, as in "Minting the bot token") merges the base branch into a factory PR as software-factory-line[bot].
+  CHANGELOG.md conflicts are resolved by `clinsert.py`, which adds the branch's new section/lines to main's file;
+  any other conflict aborts. `NOPUSH=1` to check first. The new head gets a fresh independent review.
+- **Failed reviews recorded as ESCALATE** (#685): when a review output is a usage-limit message, move its
+  `ireview*-<repo>_<N>-<sha>*` files out of `/srv/factory/home/factory-watch/state` (inside the watcher) so it re-runs.
+- **Usage-limit build failures marked blocked** (#690), **cross-repo issues not closed** (#691), **Dependabot pin
+  tests** (#692): fixed by hand on 2026-12-13 (requeue as the bot / close as the bot / bump the pin on the PR branch).

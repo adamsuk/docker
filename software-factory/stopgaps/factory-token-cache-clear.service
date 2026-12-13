@@ -1,0 +1,6 @@
+[Unit]
+Description=Stopgap for software-factory#687: drop watcher bot-token cache older than 2 min
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 'for c in factory-watcher-watcher-main-1 factory-watcher-watcher-build-1; do docker exec -u factory $c find /home/factory/.cache/software-factory -name installation-token -mmin +2 -delete || true; done'
