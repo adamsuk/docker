@@ -121,3 +121,12 @@ Local workarounds in `stopgaps/`, added 2026-12-13:
   Put it back to 30 once the review queue drains.
 - **Usage-limit build failures marked blocked** (#690), **cross-repo issues not closed** (#691), **Dependabot pin
   tests** (#692): fixed by hand on 2026-12-13 (requeue as the bot / close as the bot / bump the pin on the PR branch).
+
+## Onboarding a repo
+Done for adamsuk/tessel on 2026-12-13:
+1. Maintainer installs the factory GitHub App on the repo (GitHub settings; only they can).
+2. `gh factory enrol OWNER/REPO` (gh-factory extension, pinned v0.7.1) applies settings and labels and opens a baseline PR as the maintainer.
+3. A bot PR stacked on it adds `.github/factory.yml` (include `intake` in roles, or triage blocks), `AGENTS.md`, a `test` workflow and the `test_command` script.
+4. Add the repo to `FACTORY_REPOS` in `.env`, then `docker compose up -d` once no job containers are running in dind.
+5. `onboarding/file-tickets.sh SPEC.py OWNER/REPO` (bot `GH_TOKEN` exported, `DRY_RUN=1` to preview) files a plan as one epic per phase with
+   `maintainer` / `gated` / `factory:triage` sub-issues; `onboarding/tessel-tickets.py` is the Tessel spec.

@@ -50,5 +50,7 @@
 !software-factory/stopgaps/*.py
 !software-factory/stopgaps/*.service
 !software-factory/stopgaps/*.timer
+!software-factory/onboarding/*.py
+!software-factory/onboarding/*.sh
 !searxng/config/settings.yml
 !software-factory/factory-budget.example.json
