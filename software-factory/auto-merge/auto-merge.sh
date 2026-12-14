@@ -27,7 +27,7 @@
 set -uo pipefail
 SF=${SF:-/home/mypc/Documents/repos/software-factory}
 E=${E:-/home/mypc/Documents/repos/docker/software-factory/.env}
-REPOS=${REPOS:-"adamsuk/software-factory adamsuk/line adamsuk/viva adamsuk/gh-factory adamsuk/activity-feed adamsuk/adamsuk adamsuk/viva-skills adamsuk/tessel"}
+REPOS=${REPOS:-"adamsuk/software-factory adamsuk/line adamsuk/viva adamsuk/gh-factory adamsuk/activity-feed adamsuk/adamsuk adamsuk/viva-skills adamsuk/tessel adamsuk/cue"}
 INTERVAL=${INTERVAL:-300}
 v(){ sed -n "s/^$1=//p" "$E" | tail -n1; }
 me(){ env -u GH_TOKEN -u GITHUB_TOKEN gh "$@"; }
