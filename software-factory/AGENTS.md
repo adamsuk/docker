@@ -113,6 +113,11 @@ same major version, same minor while 0.x); major bumps stay with the maintainer.
 
 ## Stopgaps (remove each when its ticket merges and the watcher image is rebuilt)
 Local workarounds in `stopgaps/`, added 2026-12-13:
+- **Station image ShellCheck** (adamsuk/software-factory#741), 2026-12-14: the live station image in dind
+  (`localhost/factory-station:claude-2.1.322-opencode-1.19.6-gh-2.103.3`) was rebuilt locally with CI's pinned
+  ShellCheck 0.11.0 on top, from `/srv/factory/work/sc011/Containerfile`; the previous image is tagged
+  `localhost/factory-station:backup-pre-shellcheck-0.11`. Debian's 0.10.0 failed every build's test_command since #694.
+  Once #741 merges, rebuild with `scripts/build-station-image.sh station` and drop the backup tag.
 - **Bot token expiring mid-cycle** (adamsuk/software-factory#687): the user timer `factory-token-cache-clear.timer`
   (linked from `stopgaps/`) deletes the main and build watchers' cached installation token when it's over 2 min old,
   so each cycle mints a fresh 60-min token. Remove with `systemctl --user disable --now factory-token-cache-clear.timer`.
