@@ -1,0 +1,17 @@
+# Models pulled by install.sh on mypc. One per line; # starts a comment.
+# Sized for 8 GB VRAM: ~8B at Q4 fits fully on the GPU.
+
+# Coding
+qwen2.5-coder:7b
+qwen2.5-coder:1.5b   # fast autocomplete
+
+# General chat / tool calling (planned software-factory model via opencode)
+qwen3:8b
+llama3.1:8b
+gemma4:e4b
+
+# Reasoning
+deepseek-r1:8b
+
+# Embeddings (Open WebUI document search / RAG)
+nomic-embed-text

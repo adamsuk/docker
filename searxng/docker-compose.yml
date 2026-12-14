@@ -1,0 +1,29 @@
+# Runs on mypc (192.168.68.95). Its only client is Open WebUI on `server`,
+# which reaches it over the LAN.
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/London
+      # Set SEARXNG_SECRET in searxng/.env (untracked): openssl rand -hex 32
+      - SEARXNG_SECRET=${SEARXNG_SECRET:?set SEARXNG_SECRET in .env}
+    volumes:
+      - ./config/settings.yml:/etc/searxng/settings.yml:ro
+    # LAN-reachable (Docker-published ports bypass ufw). Nothing is
+    # forwarded from the router, so it is not exposed to the internet.
+    ports:
+      - "8890:8080"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    deploy:
+      resources:
+        limits:
+          memory: 512M

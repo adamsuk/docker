@@ -1,0 +1,11 @@
+# Builds stay on Claude Code while the main lane (triage, review, fix, plan,
+# foreman) runs on FACTORY_PROVIDER from .env (grok). The builder container
+# (scripts/run-work-order.sh) forwards only XAI_API_KEY, not the grok
+# subscription login (FACTORY_GROK_BIN / FACTORY_GROK_AUTH_FILE), so grok
+# builds fail with "env: 'grok': No such file or directory" (2026-12-12).
+# Loaded through COMPOSE_FILE in .env. Drop it once the builder supports the login
+# (adamsuk/software-factory ticket) or an XAI_API_KEY is in .env.
+services:
+  watcher-build:
+    environment:
+      FACTORY_PROVIDER: claudecode
