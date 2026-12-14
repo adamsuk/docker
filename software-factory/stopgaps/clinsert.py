@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """clinsert.py BASE BRANCH MAIN OUT: insert the blocks BRANCH added to BASE into MAIN.
-A block starting with '## ' (a new release section) goes above MAIN's first '## '.
+A block starting with '## ' (a new dated section) goes above MAIN's first '## ' that is not
+'## [Unreleased]' (so below an Unreleased block, where release tooling collects entries).
 Other blocks go before the same following line (anchor) in MAIN. Refuses if the
 branch changed or removed existing lines, or an anchor is missing/ambiguous."""
 import sys, difflib
@@ -17,7 +18,7 @@ for anchor, lines in reversed(blocks):
     first = next((k for k, l in enumerate(lines) if l.strip()), None)
     if first is None: continue
     if lines[first].startswith('## '):
-        pos = next(i for i, l in enumerate(out) if l.startswith('## '))
+        pos = next((i for i, l in enumerate(out) if l.startswith('## ') and not l.startswith('## [Unreleased]')), len(out))
         blk = lines[first:]
         while blk and not blk[-1].strip(): blk.pop()
         out[pos:pos] = blk + ['']
