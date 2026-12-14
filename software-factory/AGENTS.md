@@ -104,7 +104,7 @@ PRs whose current head sha has **all** of:
     other change since the reviewed sha, or a file GitHub gives no patch for, still needs a new review;
 - no unresolved review threads, no CHANGES_REQUESTED review, no `factory:blocked` label, not a draft.
 
-BEHIND branches are updated as the bot. Merges at most one PR per repo per pass. Dependabot PRs are never touched.
+BEHIND branches are updated as the bot; DIRTY ones that otherwise qualify get main merged in by `stopgaps/merge-main.sh` (CHANGELOG.md conflicts only; any other conflict leaves that head alone). Merges at most one PR per repo per pass. Dependabot PRs are never touched.
 - Logs: `journalctl --user -u factory-auto-merge -f`
 - Dry run: `DRY_RUN=1 ONCE=1 software-factory/auto-merge/auto-merge.sh`
 - Stop: `systemctl --user disable --now factory-auto-merge`

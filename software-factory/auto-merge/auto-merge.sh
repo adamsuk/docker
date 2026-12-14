@@ -13,7 +13,9 @@
 #    with hunk line numbers ignored; a file GitHub gives no patch for (binary/huge) fails it;
 #  - no outstanding actions: zero unresolved review threads, and no reviewer's latest
 #    review is CHANGES_REQUESTED.
-# BEHIND branches are updated as the bot (the factory re-reviews the new sha before merge).
+# BEHIND branches are updated as the bot. DIRTY branches that otherwise qualify get main merged in
+# as the bot by stopgaps/merge-main.sh, which resolves CHANGELOG.md conflicts only and gives up on
+# any other conflict (that head is then left alone until it changes).
 # One merge per repo per pass. DRY_RUN=1 prints decisions without acting. ONCE=1 does one pass.
 set -uo pipefail
 SF=${SF:-/home/mypc/Documents/repos/software-factory}
@@ -22,7 +24,10 @@ REPOS=${REPOS:-"adamsuk/software-factory adamsuk/line adamsuk/viva adamsuk/gh-fa
 INTERVAL=${INTERVAL:-300}
 v(){ sed -n "s/^$1=//p" "$E" | tail -n1; }
 me(){ env -u GH_TOKEN -u GITHUB_TOKEN gh "$@"; }
-bot(){ GH_TOKEN=$(cd "$SF" && FACTORY_GH_APP_ID=$(v FACTORY_GH_APP_ID) FACTORY_GH_APP_INSTALLATION_ID=$(v FACTORY_GH_APP_INSTALLATION_ID) FACTORY_GH_APP_KEY_FILE=$(v FACTORY_GH_APP_KEY_HOST_FILE) bash scripts/gh-app-token.sh) gh "$@"; }
+tok(){ (cd "$SF" && FACTORY_GH_APP_ID=$(v FACTORY_GH_APP_ID) FACTORY_GH_APP_INSTALLATION_ID=$(v FACTORY_GH_APP_INSTALLATION_ID) FACTORY_GH_APP_KEY_FILE=$(v FACTORY_GH_APP_KEY_HOST_FILE) bash scripts/gh-app-token.sh); }
+bot(){ GH_TOKEN=$(tok) gh "$@"; }
+MM=${MM:-$(cd "$(dirname "$0")/../stopgaps" && pwd)/merge-main.sh}
+SKIP=${SKIP:-$HOME/.cache/factory-auto-merge}; mkdir -p "$SKIP"
 log(){ echo "$(date +%FT%T) $*"; }
 act(){ if [[ ${DRY_RUN:-0} == 1 ]]; then log "DRY $*"; return 1; fi; return 0; }
 
@@ -64,6 +69,14 @@ while :; do
     while read -r n sha st base; do
       [[ -n $n ]] || continue
       check_pr "$repo" "$n" "$sha" "$base" || continue
+      if [[ $st == DIRTY ]]; then
+        [[ -e $SKIP/${repo//\//_}-$n-$sha ]] && continue
+        act "resolve $repo#$n" || continue
+        r=$(GH_TOKEN=$(tok) bash "$MM" "$repo" "$n" 2>&1 | grep -v ghs_ | tail -n1)
+        log "RESOLVE $repo#$n ${sha:0:7}: $r"
+        [[ $r == pushed* ]] || touch "$SKIP/${repo//\//_}-$n-$sha"
+        continue
+      fi
       if [[ $st == BEHIND ]]; then
         act "update $repo#$n" && { log "UPDATE $repo#$n ${sha:0:7}"; bot api -X PUT "repos/$repo/pulls/$n/update-branch" -f expected_head_sha="$sha" --jq .message 2>&1 | grep -v ghs_; }
         continue
@@ -73,7 +86,7 @@ while :; do
       me api -X POST "repos/$repo/pulls/$n/reviews" -f commit_id="$sha" -f event=APPROVE -f body="Auto-approved: independent review PASS on $sha, all checks green, no open threads or change requests." --jq .state 2>&1
       r=$(me api -X PUT "repos/$repo/pulls/$n/merge" -f merge_method=squash -f sha="$sha" --jq .merged 2>&1)
       if [[ $r == true ]]; then log "MERGED $repo#$n"; break; else log "merge refused $repo#$n: ${r:0:160}"; fi
-    done < <(me pr list -R "$repo" --author app/software-factory-line --json number,headRefOid,mergeStateStatus,isDraft,labels,baseRefName --jq '.[]|select(.isDraft|not)|select([.labels[].name]|index("factory:blocked")|not)|select(.mergeStateStatus|IN("CLEAN","BLOCKED","HAS_HOOKS","BEHIND","UNSTABLE"))|"\(.number) \(.headRefOid) \(.mergeStateStatus) \(.baseRefName)"')
+    done < <(me pr list -R "$repo" --author app/software-factory-line --json number,headRefOid,mergeStateStatus,isDraft,labels,baseRefName --jq '.[]|select(.isDraft|not)|select([.labels[].name]|index("factory:blocked")|not)|select(.mergeStateStatus|IN("CLEAN","BLOCKED","HAS_HOOKS","BEHIND","UNSTABLE","DIRTY"))|"\(.number) \(.headRefOid) \(.mergeStateStatus) \(.baseRefName)"')
   done
   [[ ${ONCE:-0} == 1 ]] && break
   sleep "$INTERVAL"
