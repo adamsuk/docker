@@ -20,6 +20,9 @@
 # green, there are no open threads or change requests, no factory:blocked label, and the update is
 # minor/patch only: a "minor-and-patch" group, an action pinned by sha moving to another sha, or
 # "from X to Y" with the same major version (same minor too while the major is 0). Majors stay manual.
+# Priority: each line `owner/repo#N` in $PRIORITY_FILE holds every other merge (bot and Dependabot)
+# in that repo while that PR is open, so it isn't re-conflicted before it's reviewed and merged.
+# Conflict resolution and branch updates still run. A merged or closed PR's line is ignored.
 # One merge per repo per pass. DRY_RUN=1 prints decisions without acting. ONCE=1 does one pass.
 set -uo pipefail
 SF=${SF:-/home/mypc/Documents/repos/software-factory}
@@ -32,6 +35,16 @@ tok(){ (cd "$SF" && FACTORY_GH_APP_ID=$(v FACTORY_GH_APP_ID) FACTORY_GH_APP_INST
 bot(){ GH_TOKEN=$(tok) gh "$@"; }
 MM=${MM:-$(cd "$(dirname "$0")/../stopgaps" && pwd)/merge-main.sh}
 SKIP=${SKIP:-$HOME/.cache/factory-auto-merge}; mkdir -p "$SKIP"
+PRIORITY_FILE=${PRIORITY_FILE:-$HOME/.config/factory-auto-merge/priority}
+hold_for(){ # repo -> prints the open priority PR number in repo, if any
+  local line n
+  [[ -f $PRIORITY_FILE ]] || return 0
+  while read -r line; do
+    [[ $line == "$1#"* ]] || continue
+    n=${line#*#}
+    [[ $(me pr view "$n" -R "$1" --json state --jq .state 2>/dev/null) == OPEN ]] && { echo "$n"; return 0; }
+  done < "$PRIORITY_FILE"
+}
 log(){ echo "$(date +%FT%T) $*"; }
 act(){ if [[ ${DRY_RUN:-0} == 1 ]]; then log "DRY $*"; return 1; fi; return 0; }
 
@@ -58,6 +71,7 @@ minor_only(){ # title -> 0 if a minor/patch-only Dependabot update
 }
 
 merge_pr(){ # repo n sha why -> 0 if merged
+  if [[ -n ${HOLD:-} && $HOLD != "$2" ]]; then log "hold $1#$2: waiting for priority $1#$HOLD"; return 1; fi
   act "merge $1#$2 ${3:0:7}" || return 1
   log "MERGING $1#$2 ${3:0:7}"
   me api -X POST "repos/$1/pulls/$2/reviews" -f commit_id="$3" -f event=APPROVE -f body="Auto-approved: $4" --jq .state 2>&1
@@ -94,7 +108,7 @@ gates(){ # repo n sha -> 0 if checks green and nothing outstanding
 
 while :; do
   for repo in $REPOS; do
-    merged=0
+    merged=0; HOLD=$(hold_for "$repo")
     while read -r n sha st base; do
       [[ -n $n ]] || continue
       # Conflicts block the factory's own review too, so resolve CHANGELOG-only conflicts on
