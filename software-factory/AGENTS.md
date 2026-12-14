@@ -98,6 +98,10 @@ systemd **user** service `factory-auto-merge` (linked from this directory, start
 PRs whose current head sha has **all** of:
 - every check run completed success/skipped/neutral (at least one);
 - the bot's latest `factory:independent-review` comment for that sha saying PASS (a later ESCALATE/FIX blocks);
+  - or, approved by adamsuk 2026-12-14, a PASS on an earlier sha that is an ancestor of the head, when the
+    PR's change outside CHANGELOG.md (merge base → sha, patch per file, hunk line numbers ignored) is
+    identical at both; so merging main in to fix a CHANGELOG conflict doesn't force a re-review. Any
+    other change since the reviewed sha, or a file GitHub gives no patch for, still needs a new review;
 - no unresolved review threads, no CHANGES_REQUESTED review, no `factory:blocked` label, not a draft.
 
 BEHIND branches are updated as the bot. Merges at most one PR per repo per pass. Dependabot PRs are never touched.

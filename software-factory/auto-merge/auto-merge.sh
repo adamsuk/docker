@@ -6,7 +6,11 @@
 #  - author software-factory-line[bot], not a draft, no factory:blocked label;
 #  - checks green: at least one check run, every one completed success/skipped/neutral;
 #  - independent review done and marked: the bot's LATEST `factory:independent-review`
-#    comment is for this exact sha and says PASS (an ESCALATE/FIX after a PASS blocks it);
+#    comment says PASS (an ESCALATE/FIX after a PASS blocks it) and is for this exact sha,
+#    OR for an earlier sha R in the head's history where the PR's change outside CHANGELOG.md
+#    is identical at R and at head (only main merged in, conflicts only in CHANGELOG.md).
+#    Approved by adamsuk 2026-12-14; compared as base...R vs base...head patches, file by file,
+#    with hunk line numbers ignored; a file GitHub gives no patch for (binary/huge) fails it;
 #  - no outstanding actions: zero unresolved review threads, and no reviewer's latest
 #    review is CHANGES_REQUESTED.
 # BEHIND branches are updated as the bot (the factory re-reviews the new sha before merge).
@@ -22,11 +26,28 @@ bot(){ GH_TOKEN=$(cd "$SF" && FACTORY_GH_APP_ID=$(v FACTORY_GH_APP_ID) FACTORY_G
 log(){ echo "$(date +%FT%T) $*"; }
 act(){ if [[ ${DRY_RUN:-0} == 1 ]]; then log "DRY $*"; return 1; fi; return 0; }
 
-check_pr(){ # repo n sha state -> 0 if mergeable now
-  local repo=$1 n=$2 sha=$3 owner=${1%/*} name=${1#*/} last cr bad total q open cr_req
+# Patches of the PR's change vs its merge base, minus CHANGELOG.md, hunk headers normalised.
+pr_change(){ # repo base sha
+  me api "repos/$1/compare/$2...$3" --jq '[.files[]|select(.filename!="CHANGELOG.md")|{filename,status,patch:(if .patch==null then "NOPATCH-\(.sha)" else (.patch|gsub("@@ [^@]* @@";"@@")) end)}]|sort_by(.filename)'
+}
+same_change(){ # repo base reviewed head -> 0 if reviewed is an ancestor and the non-CHANGELOG change is identical
+  local a b st
+  st=$(me api "repos/$1/compare/$3...$4" --jq '"\(.status) \(.behind_by)"') || return 1
+  [[ $st == "ahead 0" ]] || return 1
+  a=$(pr_change "$1" "$2" "$3") && b=$(pr_change "$1" "$2" "$4") || return 1
+  [[ -n $a && $a != "[]" && $a == "$b" && $a != *NOPATCH-* ]]
+}
+
+check_pr(){ # repo n sha base -> 0 if mergeable now
+  local repo=$1 n=$2 sha=$3 base=$4 owner=${1%/*} name=${1#*/} last cr bad total q open cr_req
   last=$(me api "repos/$repo/issues/$n/comments?per_page=100" --paginate --jq '.[]|select(.user.login=="software-factory-line[bot]")|select(.body|startswith("<!-- factory:independent-review"))|.body|split("\n")[0:3]|join(" ")' | tail -n1)
-  [[ $last == *"sha=$sha"* ]] || { log "skip $repo#$n: no independent review on ${sha:0:7}"; return 1; }
+  [[ -n $last ]] || { log "skip $repo#$n: no independent review"; return 1; }
   [[ $last =~ \*\*Independent\ review[^*]*:\ PASS\*\* ]] || { log "skip $repo#$n: latest independent review is not PASS"; return 1; }
+  if [[ $last != *"sha=$sha"* ]]; then
+    [[ $last =~ sha=([0-9a-f]{40}) ]] || { log "skip $repo#$n: review comment has no sha"; return 1; }
+    same_change "$repo" "$base" "${BASH_REMATCH[1]}" "$sha" || { log "skip $repo#$n: no independent review on ${sha:0:7} (PASS on ${BASH_REMATCH[1]:0:7}, change differs)"; return 1; }
+    log "carry $repo#$n: PASS on ${BASH_REMATCH[1]:0:7} holds for ${sha:0:7} (only CHANGELOG.md and main changed)"
+  fi
   cr=$(me api "repos/$repo/commits/$sha/check-runs?per_page=100")
   bad=$(jq '[.check_runs[]|select(.status!="completed" or (.conclusion|IN("success","skipped","neutral")|not))]|length' <<<"$cr")
   total=$(jq .total_count <<<"$cr")
@@ -40,9 +61,9 @@ check_pr(){ # repo n sha state -> 0 if mergeable now
 
 while :; do
   for repo in $REPOS; do
-    while read -r n sha st; do
+    while read -r n sha st base; do
       [[ -n $n ]] || continue
-      check_pr "$repo" "$n" "$sha" || continue
+      check_pr "$repo" "$n" "$sha" "$base" || continue
       if [[ $st == BEHIND ]]; then
         act "update $repo#$n" && { log "UPDATE $repo#$n ${sha:0:7}"; bot api -X PUT "repos/$repo/pulls/$n/update-branch" -f expected_head_sha="$sha" --jq .message 2>&1 | grep -v ghs_; }
         continue
@@ -52,7 +73,7 @@ while :; do
       me api -X POST "repos/$repo/pulls/$n/reviews" -f commit_id="$sha" -f event=APPROVE -f body="Auto-approved: independent review PASS on $sha, all checks green, no open threads or change requests." --jq .state 2>&1
       r=$(me api -X PUT "repos/$repo/pulls/$n/merge" -f merge_method=squash -f sha="$sha" --jq .merged 2>&1)
       if [[ $r == true ]]; then log "MERGED $repo#$n"; break; else log "merge refused $repo#$n: ${r:0:160}"; fi
-    done < <(me pr list -R "$repo" --author app/software-factory-line --json number,headRefOid,mergeStateStatus,isDraft,labels --jq '.[]|select(.isDraft|not)|select([.labels[].name]|index("factory:blocked")|not)|select(.mergeStateStatus|IN("CLEAN","BLOCKED","HAS_HOOKS","BEHIND","UNSTABLE"))|"\(.number) \(.headRefOid) \(.mergeStateStatus)"')
+    done < <(me pr list -R "$repo" --author app/software-factory-line --json number,headRefOid,mergeStateStatus,isDraft,labels,baseRefName --jq '.[]|select(.isDraft|not)|select([.labels[].name]|index("factory:blocked")|not)|select(.mergeStateStatus|IN("CLEAN","BLOCKED","HAS_HOOKS","BEHIND","UNSTABLE"))|"\(.number) \(.headRefOid) \(.mergeStateStatus) \(.baseRefName)"')
   done
   [[ ${ONCE:-0} == 1 ]] && break
   sleep "$INTERVAL"
