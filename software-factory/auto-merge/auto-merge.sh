@@ -13,7 +13,7 @@
 #    with hunk line numbers ignored; a file GitHub gives no patch for (binary/huge) fails it;
 #  - no outstanding actions: zero unresolved review threads, and no reviewer's latest
 #    review is CHANGES_REQUESTED.
-# BEHIND branches are updated as the bot. DIRTY branches that otherwise qualify get main merged in
+# BEHIND branches are updated as the bot. DIRTY bot branches (reviewed or not) get main merged in
 # as the bot by stopgaps/merge-main.sh, which resolves CHANGELOG.md conflicts only and gives up on
 # any other conflict (that head is then left alone until it changes).
 # One merge per repo per pass. DRY_RUN=1 prints decisions without acting. ONCE=1 does one pass.
@@ -68,7 +68,9 @@ while :; do
   for repo in $REPOS; do
     while read -r n sha st base; do
       [[ -n $n ]] || continue
-      check_pr "$repo" "$n" "$sha" "$base" || continue
+      # Conflicts block the factory's own review too, so resolve CHANGELOG-only conflicts on
+      # every bot PR, reviewed or not (merge-main.sh refuses any other conflict).
+      [[ $st == DIRTY ]] || check_pr "$repo" "$n" "$sha" "$base" || continue
       if [[ $st == DIRTY ]]; then
         [[ -e $SKIP/${repo//\//_}-$n-$sha ]] && continue
         act "resolve $repo#$n" || continue
